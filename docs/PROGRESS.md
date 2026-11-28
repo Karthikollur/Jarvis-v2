@@ -5,6 +5,17 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-11-28: P5 PAUSED by Karthik** ("let's do the voice later"). Where it stopped:
+  `spike\step10_record.py` is rewritten to the approved step 10 amendment by Claude Code
+  (Karthik named Claude Code the implementer for this edit, Cursor being at its limit) and
+  compiles; it was not run. It holds one `TODO(human)` in `main()`: what happens when a take
+  still fails after two retakes (keep going and list it in `pending`, or stop the run).
+  `spike\` is gitignored, so this lives only on this laptop. To resume P5: fill the TODO,
+  Karthik runs the recorder in his own PowerShell window, repeat the four transcribe runs,
+  then the steps 12 and 13 ask; step 11's D9 answer (how the path was read) is still open.
+  What comes next instead is Karthik's call, since it changes the phase order (AGENTS.md
+  hard rules); options are in the Open questions entry of the same date.
+
 - **2026-11-28: step 10 re-record amendment APPROVED; step 9 ACCEPTED; step 11 one answer
   open** (Karthik's answers to the review). Step 9: "Yes", he heard the beep, so step 9
   passes. Step 11: understandable "Yeah, but i think it could be better". That passes the
@@ -1280,6 +1291,16 @@ Newest session entry goes at the top of the Session log.
   `$env:OPENJARVIS_HOME = "$PWD\.openjarvis"; $env:OPENJARVIS_CONFIG = "$PWD\core\config.toml"; uv run python -m openjarvis.cli ask --no-stream "hi"`
 
 ## Open questions for Karthik
+
+- **2026-11-28: what to work on while P5 is paused** (Claude Code). P6 is not a clean
+  next step: `docs/plans/P6.md` assumes P5 closed and the UI owning the `python -m voice`
+  process, so P6 would need re-planning around a text-only core. Independent of voice:
+  (a) P8.4, prompt-injection red-team tests against the shipped P3 tools and P4 document
+  memory (tests only; any failure found becomes its own fix plan); (b) P8.3, one script
+  that runs the suite and the evals before a phase closes; (c) P6 re-planned without voice
+  (P6.1 shell, P6.3 confirmation dialogs, P6.5 Stop). Recommended: (a), because it tests
+  safety claims the shipped code already makes. Each needs Karthik's OK to move ahead of
+  P5, and a step-level plan approved before code.
 
 - **2026-11-28: Piper voice quality** (Claude Code). Karthik found `en_US-lessac-medium`
   understandable "but it could be better". Not a P5.0 change: the spike measures speed,
