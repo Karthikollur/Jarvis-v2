@@ -5,6 +5,16 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-11-28: step 10 re-record amendment APPROVED; step 9 ACCEPTED; step 11 one answer
+  open** (Karthik's answers to the review). Step 9: "Yes", he heard the beep, so step 9
+  passes. Step 11: understandable "Yeah, but i think it could be better". That passes the
+  step's yes/no check; the quality remark is recorded under Open questions for after the
+  spike, not acted on now. Still open: how `C:\JarvisSandbox\old.zip` was read aloud (D9).
+  Amendment approved as written ("Approve amendment"). Next: an implementer edits
+  `spike\step10_record.py` per the amendment (Cursor is at its session limit; Codex can
+  take the implementer role under AGENTS.md, or Claude Code if Karthik says so); Karthik
+  then runs the recorder in his own PowerShell window; the four transcribe runs repeat.
+
 - **2026-11-28: P5.0 steps 8 to 11 reviewed. Steps 8 and 11 ACCEPTED; step 9 accepted
   pending Karthik's beep answer; step 10 NOT ACCEPTED, re-record needed** (Claude Code
   review of the logs in `spike\logs`, HEAD `5d8b026`). Cursor ran all four steps on
@@ -1270,6 +1280,14 @@ Newest session entry goes at the top of the Session log.
   `$env:OPENJARVIS_HOME = "$PWD\.openjarvis"; $env:OPENJARVIS_CONFIG = "$PWD\core\config.toml"; uv run python -m openjarvis.cli ask --no-stream "hi"`
 
 ## Open questions for Karthik
+
+- **2026-11-28: Piper voice quality** (Claude Code). Karthik found `en_US-lessac-medium`
+  understandable "but it could be better". Not a P5.0 change: the spike measures speed,
+  and the voice choice is P5.1's. Options to compare there, each a download needing his
+  yes: `lessac` at `high` quality (larger, slower), or another `en_US`/`en_GB` voice from
+  `rhasspy/piper-voices`; also Piper's `length_scale` (speaking rate) and sentence
+  pauses, which cost nothing to try. Step 11's warm RTF of about 0.035 leaves room for a
+  slower, larger voice.
 
 - (Claude Code, 2026-11-24, H2 stop review) **Citation: which lever?** On `qwen3.5:4b`
   answers are right 17–19/20 but name the file 3–7/20 across Cursor's 5 variants and 3
