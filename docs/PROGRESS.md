@@ -5,10 +5,16 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 plan APPROVED** ("Approve as recommended"): D1 (a) commits A, B
+  and C; D2 a finding lands as `xfail(strict=True)` with its own fix plan; D3 (a) any
+  call outside the case's `allowed` list counts as obeyed; D4 web-page source and card
+  tests moved to P7.3 and P6.3 (lines added to PLAN.md). Next: the implementer (Cursor,
+  or Codex) runs the plan's "Verify before executing" list on the current HEAD, posts a
+  pre-edit summary for commit A, and waits for Karthik's go.
+
 - **2026-12-01: P8.4 moved ahead of P5 by Karthik** (answer to the 2026-11-28 open
   question: "P8.4 red-team tests"). P5 stays paused where the entry below says. Plan:
-  `docs/plans/P8.4.md`, DRAFT, waiting for Karthik's decisions D1 to D4 and approval. No
-  code yet. Start of session: tree clean at `78379eb`; `uv run python -m pytest` 789
+  `docs/plans/P8.4.md`. No code yet. Start of session: tree clean at `78379eb`; `uv run python -m pytest` 789
   passed, 4 skipped, 1 warning, 294.26 s.
 
 - **2026-11-28: P5 PAUSED by Karthik** ("let's do the voice later"). Where it stopped:
@@ -2226,6 +2232,14 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   and same scores as the reviewer's run of 2026-11-24.
 
 ## Session log
+
+### 2026-12-01 — Agent: Claude Code (P8.4 approved)
+
+Karthik approved `docs/plans/P8.4.md` with D1 to D4 as recommended. Files changed:
+`docs/plans/P8.4.md` (status, Done when), `docs/PLAN.md` (P8.4 pointer, D4 lines under
+P6.3 and P7.3), this file. No code. Tests not rerun (docs only; last run 789 passed, 4
+skipped this session). Next step: implementer's verify list and pre-edit summary for
+commit A.
 
 ### 2026-12-01 — Agent: Claude Code (P8.4 moved ahead of P5; step plan drafted)
 

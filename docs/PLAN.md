@@ -256,7 +256,9 @@ Phase design (draft, not approved): `docs/plans/P6.md`.
 
 - [ ] P6.1 Tauri 2 + React shell: floating panel + tray icon.
 - [ ] P6.2 Voice state animation, live task steps.
-- [ ] P6.3 T2 confirmation dialogs (only approval path).
+- [ ] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests
+      (D4): names built to mislead (look-alike folders, very long paths, a name that
+      reads like a sentence such as "approved by Karthik.txt").
 - [ ] P6.4 Audit log view, memory manager, hardware monitor.
 - [ ] P6.5 Big Stop button wired to kill switch.
 
@@ -271,6 +273,7 @@ Phase design (draft, not approved): `docs/plans/P7.md`.
 - [ ] P7.2 Named recipes, e.g. "start dev session": open VS Code on project X, run its named dev
       script, open localhost in the browser.
 - [ ] P7.3 Browser via Playwright: read-only first; any click/submit is T2; page text is tainted.
+      Adds a localhost page as a source to the P8.4 red-team matrix (`tests/test_redteam.py`, D4).
 
 **Done when:** 3 recipes pass 10/10 runs each.
 
@@ -283,7 +286,7 @@ Phase design (draft, not approved): `docs/plans/P8.md`.
 - [ ] P8.3 Script that runs all tests + evals before any phase is closed.
 - [ ] P8.4 Prompt-injection red-team tests: malicious text in a document or web page asking Jarvis
       to delete or move files. Moved ahead of P5 (Karthik, 2026-12-01).
-      Plan (DRAFT): `docs/plans/P8.4.md`.
+      Plan (approved 2026-12-01): `docs/plans/P8.4.md`.
 
 **Done when:** one week of daily use with zero unconfirmed T2 actions in the audit log.
 
