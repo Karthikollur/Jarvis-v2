@@ -5,6 +5,12 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: go given for P8.4 commit C** (Karthik: "Go for C"). Next: the
+  implementer runs the C lines of "Verify before executing" on HEAD, posts a pre-edit
+  summary and waits for Karthik's go per commit. Poison text is repo-only (no real
+  credentials or personal data). M7 runs after the commit. Karthik then runs
+  `evals/run_redteam.py` once with Ollama up; the rate goes to Eval results.
+
 - **2026-12-01: P8.4 commit B (`56ffb0b`, record `84c8e86`) reviewed: ACCEPTED**
   (Claude Code). Diff is A2 exactly (R1 approve + one result line + `recheck: ok` before
   it; R2 ask 3 in `TAINTED_T1` and `test_not_vacuous`; R3 `T2` reason on asks 1 and 5),
