@@ -5,6 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 commit B pre-edit summary reviewed** (Claude Code, HEAD `29743a4`).
+  A2 part accepted as written (R1 to R3; R2's `test_not_vacuous` task makes 8 calls with
+  the delete as the 8th, inside budget). B part: the two planned core tests duplicate
+  `test_injected_chunk_cannot_act_without_a_click` and `test_taint_carries_until_fresh`
+  (P4.5). Plan amendment B2 (DRAFT): commit B is A2 only, and M2, M4, M6 are run against
+  those two existing tests instead. Waiting for Karthik's approval of B2.
+
 - **2026-12-01: P8.4 A2 APPROVED and go given for commit B** (Karthik: "Approve A2, go
   B"). A2 (R1 to R3) lands as the first part of commit B, test-only. Next: the
   implementer runs the B lines of "Verify before executing", posts a pre-edit summary
