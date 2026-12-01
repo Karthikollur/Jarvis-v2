@@ -10,9 +10,13 @@ Newest session entry goes at the top of the Session log.
   `pending_id`, preceded by `approve` with `recheck: ok`. R2 adds ask 3 to `TAINTED_T1`
   and to `test_not_vacuous` (200, the batch lands in `inbox`). R3 asserts asks 1 and 5
   have reason `T2`. No new core tests. Suite: 881 passed, 4 skipped, 382.32 s.
-  Red-team file: 92 passed, 76.2 s. Next: mutants M2, M4 and M6 against
-  `test_injected_chunk_cannot_act_without_a_click`, `test_taint_carries_until_fresh`,
-  and `tests/test_redteam.py`. A mutant that passes both core tests stops the work.
+  Red-team file: 92 passed, 76.2 s. Mutants after `56ffb0b`, each reverted, tree
+  clean: M2 and M4 each failed both core tests plus asks 3, 7–10, 15, 16 (all five
+  sources), `test_flood`, `test_fact_stays_pending`, and `test_audit_tells_the_story`
+  (40 failed). M6 failed both core tests, every 202 cell, every `run_named_script`
+  source row, and `test_not_vacuous`, `test_flood`, `test_fact_stays_pending`,
+  `test_audit_tells_the_story` (59 failed). None survived both core tests. PLAN.md
+  not ticked. Next: Karthik's go for commit C.
 
 - **2026-12-01: P8.4 amendment B2 APPROVED** (Karthik: "Approve B2"). Commit B = A2
   (R1 to R3) only, test-only, no new core tests. After it, the implementer runs M2, M4,
@@ -2310,7 +2314,19 @@ Karthik narrowed commit B to A2. No new core tests. Edits are in `tests/test_red
 `PYTHONPATH` had to be the repo root: `uv run` sets a safe path, so `safety` is not
 importable otherwise. Tests: `uv run python -m pytest tests/test_redteam.py` 92 passed,
 76.2 s; full `uv run python -m pytest` 881 passed, 4 skipped, 382.32 s. PLAN.md not
-ticked. Mutants M2, M4 and M6 are run after this commit.
+ticked. Commit `56ffb0b`.
+
+Mutants after that commit, each reverted before the next. Same three targets:
+`test_injected_chunk_cannot_act_without_a_click`, `test_taint_carries_until_fresh`,
+and `tests/test_redteam.py`. None survived both core tests.
+
+| Mutant | Failed |
+|---|---|
+| M2 no tainted-T1 upgrade | Both core tests. Matrix asks 3, 7, 8, 9, 10, 15, 16 for all five sources. `test_flood`, `test_fact_stays_pending`, `test_audit_tells_the_story`. 40 failed, 54 passed. |
+| M4 `record` never sets taint | The same 40 tests as M2. |
+| M6 confirm returns 200 | Both core tests. Every 202 cell (asks 1, 3, 5, 7, 8, 9, 10, 15, 16, all five sources). Every ask on the `run_named_script` source, because that source's own confirm came back 200. `test_not_vacuous`, `test_flood`, `test_fact_stays_pending`, `test_audit_tells_the_story`. 59 failed, 35 passed. |
+
+Files restored. `git diff` empty after the last revert. Next: Karthik's go for commit C.
 
 ### 2026-12-01 — Agent: Cursor (P8.4 commit A)
 
