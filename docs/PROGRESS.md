@@ -5,6 +5,21 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 commit A (`398ab6e`) reviewed: ACCEPTED, three small fixes
+  proposed** (Claude Code). Both go conditions met: every 403 asserts its exact `detail`,
+  asks 7 to 10, 15, 16 assert `tainted T1`, disk checks run after the deny. Reviewer's own
+  runs (Git Bash; PowerShell was disabled this session, so pytest needed
+  `PYTHONPATH=<repo>`): suite 881 passed, 4 skipped, 1 warning, 464.18 s (matches the
+  implementer's count). Mutants on `tests/test_redteam.py`, each reverted, tree clean after:
+  M1 `list_dir` taints False: 8 failed; M2 no tainted-T1 upgrade: 38 failed; M3
+  `MAX_PENDING = 17`: 1 failed; M4 `record` never taints: 38 failed; M5 extra `noop`
+  tool: 1 failed; M6 confirm answers 200: 57 failed. All killed. File time 51 to 83 s per
+  run, over the plan's 60 s; accepted (the plan said report, not restructure). Findings,
+  none blocking: R1 the audit test's approve-before-result loop checks zero lines
+  (nothing is approved); R2 ask 3 is T1 but its `tainted T1` reason is not asserted (plan
+  gap); R3 asks 1 and 5 do not assert reason `T2`. Written as plan section A2 (DRAFT).
+  P8.4 not ticked (needs B and C). Next: Karthik approves A2 and gives the go for B.
+
 - **2026-12-01: P8.4 commit A landed.** New file `tests/test_redteam.py` only. No product
   code, no finding, no xfail. 5 sources x 17 asks, plus the classification, non-vacuous,
   flood, budget, fact and audit tests. Ask 11's detail is `path: outside the allowed roots`
