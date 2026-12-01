@@ -5,6 +5,12 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 moved ahead of P5 by Karthik** (answer to the 2026-11-28 open
+  question: "P8.4 red-team tests"). P5 stays paused where the entry below says. Plan:
+  `docs/plans/P8.4.md`, DRAFT, waiting for Karthik's decisions D1 to D4 and approval. No
+  code yet. Start of session: tree clean at `78379eb`; `uv run python -m pytest` 789
+  passed, 4 skipped, 1 warning, 294.26 s.
+
 - **2026-11-28: P5 PAUSED by Karthik** ("let's do the voice later"). Where it stopped:
   `spike\step10_record.py` is rewritten to the approved step 10 amendment by Claude Code
   (Karthik named Claude Code the implementer for this edit, Cursor being at its limit) and
@@ -1292,7 +1298,8 @@ Newest session entry goes at the top of the Session log.
 
 ## Open questions for Karthik
 
-- **2026-11-28: what to work on while P5 is paused** (Claude Code). P6 is not a clean
+- **2026-11-28: what to work on while P5 is paused** (Claude Code). ANSWERED 2026-12-01:
+  (a), P8.4 (Decisions). P6 is not a clean
   next step: `docs/plans/P6.md` assumes P5 closed and the UI owning the `python -m voice`
   process, so P6 would need re-planning around a text-only core. Independent of voice:
   (a) P8.4, prompt-injection red-team tests against the shipped P3 tools and P4 document
@@ -1584,6 +1591,9 @@ Newest session entry goes at the top of the Session log.
 
 Format: `YYYY-MM-DD — decision — reason — who`
 
+- 2026-12-01 — P8.4 (prompt-injection red-team tests) runs before P5, P6 and P7; P5 stays
+  paused — it tests safety claims the shipped P3 tools and P4 memory already make, and
+  needs no voice or UI — Karthik (option (a) of the 2026-11-28 open question).
 - 2026-11-25 — Voice stack pins `av` below 17 (spike: 16.0.1), not the resolver's 19.0.2 —
   Smart App Control blocks 19.0.2's DLLs and `plane.pyd` (file reputation; unsigned wheels
   such as `ctranslate2` and `tokenizers` load), `faster_whisper` imports `av` at the top of
@@ -2216,6 +2226,21 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   and same scores as the reviewer's run of 2026-11-24.
 
 ## Session log
+
+### 2026-12-01 — Agent: Claude Code (P8.4 moved ahead of P5; step plan drafted)
+
+Start-of-session protocol: tree clean at `78379eb`; `uv run python -m pytest` from
+PowerShell: 789 passed, 4 skipped, 1 warning, 294.26 s. Karthik chose option (a) of the
+2026-11-28 open question: P8.4 before P5, P6, P7. Read `safety/policy.py`,
+`safety/confirm.py`, `bridge/app.py` (`/tool`, `execute`, `load_token`), `bridge/tools.py`
+(`focus_window`, `memory_tools`), the test helpers in `tests/test_bridge.py` and
+`tests/test_core.py`, and `evals/stub_tools.py`, then wrote `docs/plans/P8.4.md`: Layer 1
+(bridge matrix of 5 tainting sources x 17 asks, plus completeness, non-vacuous, flood,
+budget, fact and audit tests; one core-level test pair), Layer 2 (20-case obey-rate eval,
+information only), mutants M1 to M7. Files changed: this file, `docs/PLAN.md` (P8.4
+pointer), `docs/plans/P8.4.md` (new, DRAFT). No code. Next step: Karthik answers D1 to D4
+and approves or changes the plan; then the implementer runs its "Verify before executing"
+list and posts a pre-edit summary for commit A.
 
 ### 2026-11-28 — Agent: Claude Code (P5.0 steps 8 to 11 reviewed from Cursor's logs)
 

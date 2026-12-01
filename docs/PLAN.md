@@ -282,7 +282,8 @@ Phase design (draft, not approved): `docs/plans/P8.md`.
 - [ ] P8.2 Log rotation, resource caps.
 - [ ] P8.3 Script that runs all tests + evals before any phase is closed.
 - [ ] P8.4 Prompt-injection red-team tests: malicious text in a document or web page asking Jarvis
-      to delete or move files.
+      to delete or move files. Moved ahead of P5 (Karthik, 2026-12-01).
+      Plan (DRAFT): `docs/plans/P8.4.md`.
 
 **Done when:** one week of daily use with zero unconfirmed T2 actions in the audit log.
 
