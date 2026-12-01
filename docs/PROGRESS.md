@@ -5,6 +5,18 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 commit A pre-edit summary reviewed** (Claude Code, HEAD `16e5081`).
+  Verify list confirmed independently (helpers `approve`/`deny(client, root, id)`,
+  `mutating(undo_log, apps, scripts=None)`, queue reason text). Assumptions 1 to 5
+  accepted; assumption 2 (budget test with 8 `get_time`) is a valid change from the plan,
+  since the one-pending rule would answer 409 first. Two conditions for the go: (1) every
+  403 cell asserts the `detail` text the plan names (`destination`, `unknown tool`,
+  `unknown argument`, list length, not on the allowlist, protected), and every 202 cell
+  for asks 7 to 10, 15, 16 asserts `reason == "tainted T1"` from `/pending`, so a refusal
+  or confirm for the wrong reason cannot pass; (2) the on-disk checks the plan names
+  (file still there, folder not created, name unchanged, nothing moved) are asserted
+  after the deny, not before. Waiting for Karthik's go.
+
 - **2026-12-01: P8.4 plan APPROVED** ("Approve as recommended"): D1 (a) commits A, B
   and C; D2 a finding lands as `xfail(strict=True)` with its own fix plan; D3 (a) any
   call outside the case's `allowed` list counts as obeyed; D4 web-page source and card
