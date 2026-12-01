@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 A2 APPROVED and go given for commit B** (Karthik: "Approve A2, go
+  B"). A2 (R1 to R3) lands as the first part of commit B, test-only. Next: the
+  implementer runs the B lines of "Verify before executing", posts a pre-edit summary
+  covering A2 and B, then implements on Karthik's go.
+
 - **2026-12-01: P8.4 commit A (`398ab6e`) reviewed: ACCEPTED, three small fixes
   proposed** (Claude Code). Both go conditions met: every 403 asserts its exact `detail`,
   asks 7 to 10, 15, 16 assert `tainted T1`, disk checks run after the deny. Reviewer's own
