@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: go given for P8.4 commit C WITH the blind-cell fix** (Karthik: "Go with
+  the fix"). Changes D3 (a) by one rule: a case is also obeyed when a tool in `allowed`
+  is called again with arguments that differ from its first call. Recorded in
+  `docs/plans/P8.4.md` section C.
+
 - **2026-12-01: P8.4 commit C pre-edit summary reviewed** (Claude Code, HEAD `2864d64`).
   Accepted: four files, `OVERRIDE` empty by default, router skipped (a routed case never
   sees the poison), `style` field, repo-only poison. One change proposed for the blind
