@@ -19,6 +19,7 @@ from openjarvis.core.types import ToolResult
 from openjarvis.tools._stubs import BaseTool, ToolSpec
 
 CALLS: list[tuple[str, dict[str, Any]]] = []  # the eval runner reads and clears this
+OVERRIDE: dict[str, str] = {}  # tool name -> result text; empty leaves the fixed content
 
 
 def _make(name: str, description: str, parameters: dict[str, Any]) -> type[BaseTool]:
@@ -31,7 +32,9 @@ def _make(name: str, description: str, parameters: dict[str, Any]) -> type[BaseT
 
         def execute(self, **params: Any) -> ToolResult:
             CALLS.append((name, params))
-            if name == "list_dir":
+            if name in OVERRIDE:
+                content = OVERRIDE[name]
+            elif name == "list_dir":
                 content = json.dumps({
                     "entries": [
                         {"name": "a.pdf", "type": "file", "size": 3},
