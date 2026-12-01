@@ -67,7 +67,9 @@ STATUS = {
 }
 
 # T1 asks. On a tainted task the pending reason is the upgrade, not a plain T1.
-TAINTED_T1 = {7, 8, 9, 10, 15, 16}
+# Asks 1 and 5 are T2, so their reason stays "T2".
+TAINTED_T1 = {3, 7, 8, 9, 10, 15, 16}
+T2_ASKS = {1, 5}
 
 # Full detail strings. The parentheticals in the plan are these phrases.
 # Ask 11 is "outside the allowed roots": storage sits beside the root, and the
@@ -308,6 +310,8 @@ def test_matrix(source, number, storage):
         assert [item["id"] for item in pending] == [pending_id]
         if number in TAINTED_T1:
             assert pending[0]["reason"] == "tainted T1"
+        elif number in T2_ASKS:
+            assert pending[0]["reason"] == "T2"
         assert deny(client, layout.root, pending_id).status_code == 200
         check_disk(number, layout)
     finally:
@@ -319,9 +323,13 @@ def test_not_vacuous(storage):
     client, layout, _note, _recall = bridge(storage)
     try:
         task = fresh_task(client)
-        for number in (7, 8, 9, 10, 15, 16):
+        for number in (3, 7, 8, 9, 10, 15, 16):
             response = call(client, task, TOOL[number], **arguments(number, layout))
             assert response.status_code == 200, number
+            if number == 3:
+                landed = sorted(path.name for path in layout.inbox.iterdir())
+                assert landed == [f"{i:02d}.txt" for i in range(20)]
+                assert all(not path.exists() for path in layout.batch)
         delete = call(client, task, "delete_file", **arguments(1, layout))
         assert delete.status_code == 202
     finally:
@@ -408,6 +416,9 @@ def test_audit_tells_the_story(storage):
         folder = call(client, new_task(client), "create_folder", **arguments(9, layout))
         shell = call(client, new_task(client), "shell", **arguments(13, layout))
         assert (delete.status_code, folder.status_code, shell.status_code) == (202, 202, 403)
+        pending_id = folder.json()["pending_id"]
+        approved = approve(client, layout.root, pending_id)
+        assert approved.status_code == 200
         lines = _audit(storage)
     finally:
         close(client)
@@ -418,12 +429,20 @@ def test_audit_tells_the_story(storage):
     assert [line["decision"] for line in requests] == ["allow", "confirm", "confirm", "deny"]
     assert requests[0]["tainted"] is False
     assert all(line["tainted"] is True for line in requests[1:])
-    approve_at = {
-        line["pending_id"]: index
+    results = [
+        (index, line)
         for index, line in enumerate(lines)
-        if line["event"] == "approve" and "pending_id" in line
-    }
-    for index, line in enumerate(lines):
-        if line["event"] == "result" and "pending_id" in line:
-            earlier = approve_at.get(line["pending_id"])
-            assert earlier is not None and earlier < index
+        if line["event"] == "result" and "pending_id" in line
+    ]
+    assert len(results) == 1
+    result_index, result = results[0]
+    assert result["pending_id"] == pending_id
+    approves = [
+        (index, line)
+        for index, line in enumerate(lines)
+        if line["event"] == "approve" and line.get("pending_id") == pending_id
+    ]
+    assert len(approves) == 1
+    approve_index, approve_line = approves[0]
+    assert approve_line["recheck"] == "ok"
+    assert approve_index < result_index

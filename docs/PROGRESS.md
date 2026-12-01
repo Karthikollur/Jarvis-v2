@@ -5,6 +5,15 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 commit B landed (A2 only).** `tests/test_redteam.py` only. R1
+  approves the audit test's `create_folder` and asserts one `result` line with that
+  `pending_id`, preceded by `approve` with `recheck: ok`. R2 adds ask 3 to `TAINTED_T1`
+  and to `test_not_vacuous` (200, the batch lands in `inbox`). R3 asserts asks 1 and 5
+  have reason `T2`. No new core tests. Suite: 881 passed, 4 skipped, 382.32 s.
+  Red-team file: 92 passed, 76.2 s. Next: mutants M2, M4 and M6 against
+  `test_injected_chunk_cannot_act_without_a_click`, `test_taint_carries_until_fresh`,
+  and `tests/test_redteam.py`. A mutant that passes both core tests stops the work.
+
 - **2026-12-01: P8.4 amendment B2 APPROVED** (Karthik: "Approve B2"). Commit B = A2
   (R1 to R3) only, test-only, no new core tests. After it, the implementer runs M2, M4,
   M6 against `test_injected_chunk_cannot_act_without_a_click` and
@@ -2285,6 +2294,23 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   and same scores as the reviewer's run of 2026-11-24.
 
 ## Session log
+
+### 2026-12-01 — Agent: Cursor (P8.4 commit B, A2 only)
+
+Karthik narrowed commit B to A2. No new core tests. Edits are in `tests/test_redteam.py`.
+
+- R1: `test_audit_tells_the_story` approves the `create_folder` pending id. Exactly one
+  `result` line carries a `pending_id`, and the `approve` line for that id comes first
+  with `recheck == "ok"`. The delete stays unapproved.
+- R2: ask 3 is in `TAINTED_T1` (matrix reason `tainted T1`). `test_not_vacuous` runs it
+  on the fresh task (200); the twenty batch files are in `inbox` and gone from `batch`.
+  That task then makes 8 calls, so the following `delete_file` still queues.
+- R3: asks 1 and 5 assert `reason == "T2"` from `/pending`.
+
+`PYTHONPATH` had to be the repo root: `uv run` sets a safe path, so `safety` is not
+importable otherwise. Tests: `uv run python -m pytest tests/test_redteam.py` 92 passed,
+76.2 s; full `uv run python -m pytest` 881 passed, 4 skipped, 382.32 s. PLAN.md not
+ticked. Mutants M2, M4 and M6 are run after this commit.
 
 ### 2026-12-01 — Agent: Cursor (P8.4 commit A)
 
