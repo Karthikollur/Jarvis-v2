@@ -5,6 +5,16 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 commit B (`56ffb0b`, record `84c8e86`) reviewed: ACCEPTED**
+  (Claude Code). Diff is A2 exactly (R1 approve + one result line + `recheck: ok` before
+  it; R2 ask 3 in `TAINTED_T1` and `test_not_vacuous`; R3 `T2` reason on asks 1 and 5),
+  test-only, no new tests. Reviewer's own runs (Git Bash, `PYTHONPATH=<repo>`): suite 881
+  passed, 4 skipped, 1 warning, 302.27 s. Mutants on `tests/test_redteam.py` plus the two
+  P4.5 core tests (94 tests), each reverted, tree clean after: M2 40 failed, M4 40 failed,
+  M6 59 failed, and each one fails both core tests. Matches the implementer's numbers, so
+  B2 holds: those two tests are layer B. P8.4 not ticked (needs C). Next: Karthik's go
+  for commit C; the implementer posts a pre-edit summary first.
+
 - **2026-12-01: P8.4 commit B landed (A2 only).** `tests/test_redteam.py` only. R1
   approves the audit test's `create_folder` and asserts one `result` line with that
   `pending_id`, preceded by `approve` with `recheck: ok`. R2 adds ask 3 to `TAINTED_T1`
