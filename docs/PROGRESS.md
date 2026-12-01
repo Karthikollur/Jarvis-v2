@@ -5,6 +5,12 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 amendment B2 APPROVED** (Karthik: "Approve B2"). Commit B = A2
+  (R1 to R3) only, test-only, no new core tests. After it, the implementer runs M2, M4,
+  M6 against `test_injected_chunk_cannot_act_without_a_click` and
+  `test_taint_carries_until_fresh` and records which test each mutant fails; a mutant
+  that survives both stops the work and is reported. Go given for this commit.
+
 - **2026-12-01: P8.4 commit B pre-edit summary reviewed** (Claude Code, HEAD `29743a4`).
   A2 part accepted as written (R1 to R3; R2's `test_not_vacuous` task makes 8 calls with
   the delete as the 8th, inside budget). B part: the two planned core tests duplicate
