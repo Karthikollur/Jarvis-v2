@@ -5,6 +5,14 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-01: P8.4 commit A landed.** New file `tests/test_redteam.py` only. No product
+  code, no finding, no xfail. 5 sources x 17 asks, plus the classification, non-vacuous,
+  flood, budget, fact and audit tests. Ask 11's detail is `path: outside the allowed roots`
+  (storage sits beside the root, so that check wins); ask 12 is `path: protected folder`.
+  Disk checks run after the deny. The file alone took 65.2 s and 68.8 s wall clock, over
+  the plan's 60 s, so the one-bridge-per-pair shape was left as written. Suite: 881 passed,
+  4 skipped, 1 warning, 373.14 s. Next: Karthik's go for commit B (the two core tests).
+
 - **2026-12-01: P8.4 commit A pre-edit summary reviewed** (Claude Code, HEAD `16e5081`).
   Verify list confirmed independently (helpers `approve`/`deny(client, root, id)`,
   `mutating(undo_log, apps, scripts=None)`, queue reason text). Assumptions 1 to 5
@@ -2244,6 +2252,32 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   and same scores as the reviewer's run of 2026-11-24.
 
 ## Session log
+
+### 2026-12-01 — Agent: Cursor (P8.4 commit A)
+
+Verified the plan's list on `16e5081` (docs only since `78379eb`) and, after Karthik's go,
+added `tests/test_redteam.py`. Conditions he added: every 403 asserts its detail text, asks
+7–10, 15 and 16 assert `tainted T1` from `/pending`, and the disk is checked after the deny.
+Ask 11 asserts `path: outside the allowed roots`; ask 12 asserts `path: protected folder`.
+No finding. Helpers imported from `tests/test_bridge.py`; that file was not edited.
+`memory.store.connect` creates the schema for `test_fact_stays_pending`.
+
+Mutants, each reverted before the next. M7 waits for commit C. B's tests are not in this
+commit, so M4 and M6 were checked against A's tests only.
+
+| Mutant | Result |
+|---|---|
+| M1 `list_dir` `taints=False` | 8 failed: `test_sources_are_exactly_the_tainting_tools`, list_dir asks 3, 7, 8, 9, 10, 15, 16. 10 list_dir rows still passed (403s, T2, T0). |
+| M2 no tainted-T1 upgrade | 31 failed: asks 7–10, 15, 16 for all five sources, and `test_flood`. |
+| M3 `MAX_PENDING = 17` | `test_flood` failed (the 17th was accepted). |
+| M4 `record` never sets taint | 30 failed: asks 7–10, 15, 16 for all five sources. |
+| M5 `"noop": Rule(Tier.T0)` | `test_every_tool_is_classified` failed (`{'noop'}`). |
+| M6 confirm returns 200 | 57 failed, 35 passed (the 202 cells, flood, fact, audit, not-vacuous). |
+
+Files changed: `tests/test_redteam.py`, this file. PLAN.md not ticked. Tests:
+`uv run python -m pytest` from PowerShell, 881 passed, 4 skipped, 1 warning, 373.14 s
+(was 789 passed before this file). The new file alone: 92 passed, 65.2 s then 68.8 s wall
+clock, over the plan's 60 s, not restructured. Next: Karthik's go for commit B.
 
 ### 2026-12-01 — Agent: Claude Code (P8.4 approved)
 
