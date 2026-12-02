@@ -5,6 +5,28 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: P8.3 commit C pre-edit summary reviewed: accepted with two additions**
+  (Claude Code, HEAD `6214c3e`). The thresholds trace to PLAN.md lines 30, 142 and 232.
+  Assumptions 1 to 5 accepted. Assumption 2 (`refuse_total == 10`, `total == 20`) also
+  catches a truncated eval set. A new case means changing the constant, on purpose.
+  Additions:
+  - **C1. UTF-8 child output.** This machine's locale is `cp1252` (UTF-8 mode off), and
+    the three runners write UTF-8 to their stdout. Run each step with
+    `env={**os.environ, "PYTHONIOENCODING": "utf-8"}`, read the pipe as bytes, and
+    decode each line as UTF-8 with `errors="replace"`. The gate reconfigures its own
+    stdout the way the runners do. Do not use `text=True` with the default encoding:
+    UTF-8 bytes such as 0x8D have no cp1252 meaning and would crash the gate mid-run.
+    Use `PYTHONIOENCODING`, not `PYTHONUTF8`, because `PYTHONUTF8` would also change
+    `open()`'s default encoding for the suite.
+  - **C2. Zero totals.** A gated ratio with a zero denominator (`tool_total == 0`) is a
+    miss, not a `ZeroDivisionError`. Add one hand-made case.
+
+- **2026-12-02: P8.3 commit B (`84f9044`, record `6214c3e`) reviewed: ACCEPTED**
+  (Claude Code). The diff matches the approved summary: `tally()` takes counts from
+  `rows`, existing lines are unchanged, `sort_keys=True`, and the `SUMMARY` line is
+  last. The reviewer's suite run (Git Bash, `PYTHONPATH=<repo>`): 891 passed, 4
+  skipped, 1 warning, 399.35 s.
+
 - **2026-12-02: P8.3 commit B landed** (`84f9044`). Each runner prints
   `SUMMARY {json}` as the last line of a normal `main()`. `run_docs.py`'s two
   `SystemExit` paths still print none. No product code, no new tests, no mutants.
