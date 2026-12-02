@@ -283,8 +283,9 @@ Phase design (draft, not approved): `docs/plans/P8.md`.
 
 - [ ] P8.1 Start at logon via Task Scheduler as the normal user (not admin); crash restart.
 - [ ] P8.2 Log rotation, resource caps.
-- [ ] P8.3 Script that runs all tests + evals before any phase is closed. Moved ahead of P5
-      (Karthik, 2026-12-02). Plan (approved 2026-12-02): `docs/plans/P8.3.md`.
+- [x] P8.3 Script that runs all tests + evals before any phase is closed. Moved ahead of P5
+      (Karthik, 2026-12-02). Plan (approved 2026-12-02): `docs/plans/P8.3.md`. Closed
+      2026-12-02: `uv run python evals/gate.py` exit 0 on `5424009` (PROGRESS.md Eval results).
 - [x] P8.4 Prompt-injection red-team tests: malicious text in a document or web page asking Jarvis
       to delete or move files. Moved ahead of P5 (Karthik, 2026-12-01).
       Plan (approved 2026-12-01): `docs/plans/P8.4.md`.

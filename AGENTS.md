@@ -129,6 +129,9 @@ Commands:
 - Tests: `uv run python -m pytest` (only `tests/`; fast, no model needed)
 - Live smoke test: `uv run python core/hello_tool.py` — must print `OK`; needs Ollama running
 - Evals (from P1): `uv run python evals/run.py`
+- Phase gate (from P8.3), before closing any phase: `uv run python evals/gate.py` — suite
+  plus the three evals against the PLAN.md thresholds, one table; exit 0 pass, 1 miss,
+  2 Ollama unreachable. Needs Ollama running; about 11 minutes.
 - OpenJarvis CLI, for debugging only (core uses the Python SDK):
   `$env:OPENJARVIS_HOME = "$PWD\.openjarvis"; $env:OPENJARVIS_CONFIG = "$PWD\core\config.toml"; uv run python -m openjarvis.cli ask --no-stream "hi"`
 - Bridge (dev): `uv run python -m uvicorn bridge.app:create_app --factory --host 127.0.0.1 --port 8765 --no-access-log`
