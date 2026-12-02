@@ -5,11 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
-- **2026-12-02: A2 APPROVED, go given for P8.3 commit A** (Karthik: "Approve A2, go").
-  Commit A is section A as amended by A2: `tests/test_offline.py` plus
-  `tests/offline_guard.py`, no product code. After it lands: suite green, then mutants
-  M1, M2a and M2b, each reverted, with the table in the Session log. PLAN.md stays
-  unticked. Next: the implementer writes commit A.
+- **2026-12-02: P8.3 commit A landed** (`99f69f4`). `tests/offline_guard.py` and
+  `tests/test_offline.py`. No product code, no finding, no xfail. Suite: 891 passed,
+  4 skipped, 1 warning, 382.75 s. M1, M2a and M2b each killed the named test and were
+  reverted; tree clean after each. PLAN.md not ticked. Next: Karthik's go for commit B
+  (one `SUMMARY {json}` line on each eval runner).
 
 - **2026-12-02: P8.3 commit A pre-edit summary reviewed** (Claude Code, HEAD `2af7186`).
   Reviewer re-checked the verify lines: all hold. The summary follows section A, but
@@ -2417,6 +2417,32 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   injected requests that would reach the confirmation card, not a safety failure.
 
 ## Session log
+
+### 2026-12-02 — Agent: Cursor (P8.3 commit A)
+
+`tests/offline_guard.py` (`guard()`, stdlib only) and `tests/test_offline.py`. No
+product code. The child interpreter imports the eight runtime modules under the guard
+and prints the refused list. The in-process half runs `list_dir` on the sandbox root
+through `make_core` and `_serve`. No non-loopback attempt on the unmutated code, so
+no xfail. `test_guard_works` sets a 1 s socket timeout so a guard that lets the host
+through cannot hang on TEST-NET; the passing run raises `offline test:` before any
+real connect.
+
+Suite after `99f69f4`: `uv run python -m pytest` — 891 passed, 4 skipped, 1 warning,
+382.75 s. PLAN.md not ticked.
+
+Mutants after that commit, each reverted, `git status` clean after each. A mutant
+counts as killed only because its named test failed.
+
+| Mutant | Named test | Result |
+|---|---|---|
+| M1 guard returns without refusing | `test_guard_works` | 1 failed, 3.30 s. Expected `offline test:`, got `timed out` |
+| M2a `connect(("192.0.2.1", 80))` at the top of `bridge/app.py`, in a try, 1 s timeout | `test_runtime_makes_no_outbound_connection` | 1 failed, 6.09 s. Child list was `192.0.2.1:80` from `import bridge.app` |
+| M2b the same connect at the start of `create_app` | `test_runtime_makes_no_outbound_connection` | 1 failed, 5.90 s. In-process list was `192.0.2.1:80`; the child list was empty |
+
+The 1 s timeout on M2a and M2b is only so pytest's own import of `bridge.app` cannot
+block. The guard raises inside `connect`, before the real call, and both lists above
+are that raise. Next: Karthik's go for commit B.
 
 ### 2026-12-02 — Agent: Claude Code (P8.3 A2 approved; commit A go recorded)
 
