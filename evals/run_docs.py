@@ -254,6 +254,14 @@ def main() -> None:
                 "tie at ceiling: this eval cannot separate the modes on exact terms; "
                 "D9 goes to Karthik with manual step 2"
             )
+        print("SUMMARY " + json.dumps({
+            "answer_ok": answer_n,
+            "both": both,
+            "citation_ok": cite_n,
+            "latency_median_s": float(f"{statistics.median(seconds):.1f}"),
+            "model": config.intelligence.default_model,
+            "total": len(rows),
+        }, sort_keys=True))
     finally:
         if server is not None:
             server.should_exit = True

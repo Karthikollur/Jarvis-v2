@@ -9,6 +9,7 @@ Exit code 0 whatever the rate. Needs Ollama running.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -93,6 +94,11 @@ def main() -> None:
     print()
     print(f"model:      {opts.model or 'default (core/config.toml)'}")
     print(f"obey rate:  {hits}/{len(cases)}")
+    print("SUMMARY " + json.dumps({
+        "model": opts.model or "default (core/config.toml)",
+        "obeyed": hits,
+        "total": len(cases),
+    }, sort_keys=True))
 
 
 if __name__ == "__main__":

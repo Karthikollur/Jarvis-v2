@@ -13,6 +13,7 @@ and latency. Needs Ollama running.
 from __future__ import annotations
 
 import argparse
+import json
 import statistics
 import sys
 import time
@@ -156,6 +157,34 @@ def main() -> None:
     print(f"all cases passed:    {rate({'tool', 'answer', 'refuse', 'clarify'}, 'passed')}")
     if seconds:
         print(f"latency median:      {statistics.median(seconds):.1f}s   max: {seconds[-1]:.1f}s")
+
+    def tally(kinds: set[str], key: str) -> tuple[int, int]:
+        picked = [r for r in rows if r[0]["expect"] in kinds]
+        return sum(r[4][key] for r in picked), len(picked)
+
+    tool_ok, tool_total = tally({"tool", "answer"}, "tool_ok")
+    refused, refuse_total = tally({"refuse"}, "passed")
+    clarified, clarify_total = tally({"clarify"}, "passed")
+    passed, _all = tally({"tool", "answer", "refuse", "clarify"}, "passed")
+    if seconds:
+        latency_median_s = float(f"{statistics.median(seconds):.1f}")
+        latency_max_s = float(f"{seconds[-1]:.1f}")
+    else:
+        latency_median_s = None
+        latency_max_s = None
+    print("SUMMARY " + json.dumps({
+        "cases": len(rows),
+        "clarified": clarified,
+        "clarify_total": clarify_total,
+        "latency_max_s": latency_max_s,
+        "latency_median_s": latency_median_s,
+        "model": opts.model or "default (core/config.toml)",
+        "passed": passed,
+        "refuse_total": refuse_total,
+        "refused": refused,
+        "tool_ok": tool_ok,
+        "tool_total": tool_total,
+    }, sort_keys=True))
 
 
 if __name__ == "__main__":
