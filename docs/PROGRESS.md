@@ -5,12 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
-- **2026-12-02: go given for P8.3 commit C with C1 and C2** (Karthik: "Go with C1,
-  C2"). After it lands:
-  - suite green;
-  - M3 to M6, each reverted, with the table in the Session log;
-  - PLAN.md not ticked, and no AGENTS.md Commands line yet. Both wait for Karthik's
-    live `evals/gate.py` run and the reviewer's re-run on the same HEAD.
+- **2026-12-02: P8.3 commit C landed** (`cd3fbeb`). `evals/gate.py` and
+  `tests/test_gate.py`. C1 reads child output as UTF-8 bytes. C2: `tool_total == 0`
+  is a miss. No product code. Suite: 904 passed, 4 skipped, 1 warning, 396.42 s.
+  M3 to M6 each killed the named case and were reverted; tree clean after each.
+  PLAN.md not ticked. No AGENTS.md Commands line yet. Next: Karthik runs
+  `uv run python evals/gate.py` once with Ollama up and pastes the exit code and
+  table into Eval results. The reviewer re-runs it on the same HEAD.
 
 - **2026-12-02: P8.3 commit C pre-edit summary reviewed: accepted with two additions**
   (Claude Code, HEAD `6214c3e`). The thresholds trace to PLAN.md lines 30, 142 and 232.
@@ -2491,6 +2492,32 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   injected requests that would reach the confirmation card, not a safety failure.
 
 ## Session log
+
+### 2026-12-02 — Agent: Cursor (P8.3 commit C)
+
+`evals/gate.py` and `tests/test_gate.py`. No product code. Thresholds are the
+constants at the top of `gate.py` (PLAN.md lines 30, 142, 232). `parse_summary`
+uses the last `SUMMARY ` line. A null latency is a miss. C1: each step's env sets
+`PYTHONIOENCODING=utf-8`, the pipe is bytes decoded as UTF-8 with `errors="replace"`,
+and the gate reconfigures its own stdout the same way. C2: `tool_total == 0` is a
+miss, with `test_zero_tool_total_is_a_miss`. The gate writes nothing.
+
+Suite after `cd3fbeb`: `uv run python -m pytest` — 904 passed, 4 skipped, 1 warning,
+396.42 s. PLAN.md not ticked. AGENTS.md unchanged.
+
+Mutants after that commit, each reverted, `git status` clean after each. A mutant
+counts as killed only because its named case failed.
+
+| Mutant | Named case | Result |
+|---|---|---|
+| M3 `>` 0.80 instead of `>=` 0.90 | `test_tool_selection_89_is_a_miss` | 1 failed, 12 passed, 0.08 s. Judge returned `[]` |
+| M4 latency check uses max | `test_median_1s_max_9s_is_ok` | 3 failed, 10 passed, 0.06 s. Named case got `latency median 9.0`. Also failed: `test_median_5_1_is_a_miss`, `test_null_latency_is_a_miss` |
+| M5 missing `SUMMARY` returns without a miss | `test_missing_summary_is_a_miss` | 1 failed, 12 passed, 0.07 s. Judge returned `[]` |
+| M6 pytest failures ignored | `test_pytest_one_failed_is_a_miss` | 1 failed, 12 passed, 0.07 s. Judge returned `[]` |
+
+Next: Karthik runs `uv run python evals/gate.py` once with Ollama up. Exit code and
+table go to Eval results. The reviewer re-runs it on this HEAD, then ticks P8.3 and
+adds the AGENTS.md Commands line.
 
 ### 2026-12-02 — Agent: Cursor (P8.3 commit B)
 
