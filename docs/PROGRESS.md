@@ -5,6 +5,23 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: P8.3 commit A pre-edit summary reviewed** (Claude Code, HEAD `2af7186`).
+  Reviewer re-checked the verify lines: all hold. The summary follows section A, but
+  section A has a gap (the planner's): its "fresh import" pops eight names in a process
+  where pytest has already imported all of OpenJarvis (189 modules) through other test
+  modules. So OpenJarvis's import code never runs under the guard. Amendment A2 (DRAFT)
+  in `docs/plans/P8.3.md`:
+  - the imports run in a child interpreter that installs the guard first (new
+    stdlib-only `tests/offline_guard.py`);
+  - the runtime half stays in-process;
+  - the docstring adds the Windows asyncio literal-IP limit;
+  - M2 splits into M2a (module top, caught by the child) and M2b (inside `create_app`,
+    caught in-process).
+
+  Reviewer probe (fresh interpreter, guard on, the eight imports): 3.9 s, 0 refused, so
+  no finding is expected. Assumptions 1 to 4 and 6 accepted; A2 replaces 5. Next:
+  Karthik approves A2 (or keeps A as written), then gives the go for commit A.
+
 - **2026-12-02: P8.3 plan APPROVED** ("Approve as recommended": D1 PLAN.md gates only,
   D2 red-team as info, D3 no `--real`, D4 `evals/gate.py`). Next: the implementer
   (Cursor, or Codex) runs the plan's "Verify before executing" list on HEAD, posts a
@@ -2394,6 +2411,19 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   injected requests that would reach the confirmation card, not a safety failure.
 
 ## Session log
+
+### 2026-12-02 — Agent: Claude Code (P8.3 commit A pre-edit reviewed; A2 drafted)
+
+Reviewed Cursor's verify report and commit A pre-edit summary on `2af7186`. Re-ran the
+verify checks: no `scripts/` or `evals/gate.py`; runner `main()`s return `None`;
+`run_docs.py` raises `SystemExit` only on its two failure paths; `.test-storage/` is
+gitignored. Ran a probe from the scratchpad (not in the repo): a fresh `uv run python`
+with the four socket functions guarded imported the eight runtime modules in 3.9 s,
+189 `openjarvis` modules loaded, 0 non-loopback attempts. Confirmed that the default
+loop is `ProactorEventLoop`, which connects through `ConnectEx`. Wrote amendment A2
+and split M2 in `docs/plans/P8.3.md`. Files changed: this file, `docs/plans/P8.3.md`.
+No code, suite not run (docs only). Next step: Karthik approves A2, then the go for
+commit A.
 
 ### 2026-12-02 — Agent: Claude Code (P8.3 moved ahead of P5; step plan drafted)
 
