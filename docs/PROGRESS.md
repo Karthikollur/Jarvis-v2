@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: P8.3 plan APPROVED** ("Approve as recommended": D1 PLAN.md gates only,
+  D2 red-team as info, D3 no `--real`, D4 `evals/gate.py`). Next: the implementer
+  (Cursor, or Codex) runs the plan's "Verify before executing" list on HEAD, posts a
+  pre-edit summary for commit A, and waits for Karthik's go.
+
 - **2026-12-02: P8.3 moved ahead of P5 by Karthik** ("P8.3 gate script"). Plan
   `docs/plans/P8.3.md`, DRAFT: A offline socket test, B one `SUMMARY {json}` line per
   eval runner, C `evals/gate.py` (suite plus evals, PLAN.md thresholds, one table, exit
