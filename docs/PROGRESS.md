@@ -5,6 +5,25 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: P8.3 commit B pre-edit summary reviewed: accepted as posted** (Claude
+  Code, HEAD `dcefc41`). Checked against the code:
+  - the keys and their sources (`rate()` sets, `answer_n`/`cite_n`/`both`, `hits`);
+  - each print position: the last statement of `main()`; in `run_docs.py`, inside `try`
+    before `finally`;
+  - the two `SystemExit` paths in `run_docs.py` print no `SUMMARY`;
+  - `json` is already imported inside `run_docs.py` `main()`.
+
+  All three assumptions accepted. Latency at one decimal matches the printed line, so
+  the gate's `<= 5.0` in effect passes up to 5.04 s; that is accepted.
+
+  Two notes for commit C, no change to B:
+  - `parse_summary` takes the last line that starts with `SUMMARY `, not the literal
+    last line, because uvicorn may log after it;
+  - a `null` latency (no rows) is a miss.
+
+  At the gate run, the reviewer compares each `SUMMARY` with the text lines printed
+  above it. That is B's check, since B adds no tests. Next: Karthik's go for commit B.
+
 - **2026-12-02: P8.3 commit A (`99f69f4`, record `4ba4b96`) reviewed: ACCEPTED**
   (Claude Code). The diff matches section A as amended by A2:
   - `tests/offline_guard.py` is stdlib only;
