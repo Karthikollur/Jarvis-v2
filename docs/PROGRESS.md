@@ -5,6 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: go given for P8.3 commit C with C1 and C2** (Karthik: "Go with C1,
+  C2"). After it lands:
+  - suite green;
+  - M3 to M6, each reverted, with the table in the Session log;
+  - PLAN.md not ticked, and no AGENTS.md Commands line yet. Both wait for Karthik's
+    live `evals/gate.py` run and the reviewer's re-run on the same HEAD.
+
 - **2026-12-02: P8.3 commit C pre-edit summary reviewed: accepted with two additions**
   (Claude Code, HEAD `6214c3e`). The thresholds trace to PLAN.md lines 30, 142 and 232.
   Assumptions 1 to 5 accepted. Assumption 2 (`refuse_total == 10`, `total == 20`) also
