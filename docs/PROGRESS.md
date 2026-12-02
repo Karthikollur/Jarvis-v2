@@ -5,6 +5,26 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: P8.3 commit A (`99f69f4`, record `4ba4b96`) reviewed: ACCEPTED**
+  (Claude Code). The diff matches section A as amended by A2:
+  - `tests/offline_guard.py` is stdlib only;
+  - the child interpreter imports the eight modules under the guard;
+  - nothing is popped from `sys.modules`;
+  - the runtime half runs under `contextmanager(_serve)`;
+  - the docstring states both limits.
+
+  The guard refuses unknown host forms such as `None` or bytes. That direction can only
+  give a false alarm, never a miss. The reviewer's own runs (Git Bash,
+  `PYTHONPATH=<repo>`): suite 891 passed, 4 skipped, 1 warning, 372.32 s. Mutants
+  (each reverted, tree clean after each):
+  - M1: 1 failed (`offline test:` expected);
+  - M2a: 1 failed (child list `192.0.2.1:80`);
+  - M2b: 1 failed (in-process list `192.0.2.1:80`).
+
+  These match the implementer's results. No finding. PLAN.md stays unticked until C and
+  the gate run. Next: the implementer posts the commit B pre-edit summary and waits for
+  Karthik's go.
+
 - **2026-12-02: P8.3 commit A landed** (`99f69f4`). `tests/offline_guard.py` and
   `tests/test_offline.py`. No product code, no finding, no xfail. Suite: 891 passed,
   4 skipped, 1 warning, 382.75 s. M1, M2a and M2b each killed the named test and were
