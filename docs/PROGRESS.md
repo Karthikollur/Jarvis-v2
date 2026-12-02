@@ -5,6 +5,12 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: A2 APPROVED, go given for P8.3 commit A** (Karthik: "Approve A2, go").
+  Commit A is section A as amended by A2: `tests/test_offline.py` plus
+  `tests/offline_guard.py`, no product code. After it lands: suite green, then mutants
+  M1, M2a and M2b, each reverted, with the table in the Session log. PLAN.md stays
+  unticked. Next: the implementer writes commit A.
+
 - **2026-12-02: P8.3 commit A pre-edit summary reviewed** (Claude Code, HEAD `2af7186`).
   Reviewer re-checked the verify lines: all hold. The summary follows section A, but
   section A has a gap (the planner's): its "fresh import" pops eight names in a process
@@ -2411,6 +2417,14 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   injected requests that would reach the confirmation card, not a safety failure.
 
 ## Session log
+
+### 2026-12-02 — Agent: Claude Code (P8.3 A2 approved; commit A go recorded)
+
+Karthik approved A2 and gave the go for commit A ("Approve A2, go"). Marked A2 APPROVED
+in `docs/plans/P8.3.md` and recorded the go above. Files changed: this file,
+`docs/plans/P8.3.md`. No code, suite not run (docs only). Next step: the implementer
+writes commit A as amended by A2, runs the suite and M1, M2a, M2b, and records the
+results.
 
 ### 2026-12-02 — Agent: Claude Code (P8.3 commit A pre-edit reviewed; A2 drafted)
 
