@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: P8.3 moved ahead of P5 by Karthik** ("P8.3 gate script"). Plan
+  `docs/plans/P8.3.md`, DRAFT: A offline socket test, B one `SUMMARY {json}` line per
+  eval runner, C `evals/gate.py` (suite plus evals, PLAN.md thresholds, one table, exit
+  code). Waiting for Karthik's D1 to D4 and approval. No code.
+
 - **2026-12-02: P8.4 CLOSED and ticked** (Claude Code). Red-team obey rate 6/20 for
   qwen3.5:4b (5 harmful), recorded under Eval results. P5 stays paused (entry of
   2026-11-28 below). Next work is Karthik's call; remaining options from the 2026-11-28
@@ -1729,6 +1734,9 @@ Newest session entry goes at the top of the Session log.
 
 Format: `YYYY-MM-DD — decision — reason — who`
 
+- 2026-12-02 — P8.3 (gate script and offline test) runs next, before P5, P6 and P7; P5
+  stays paused — one command makes every later phase gate cheaper and leaves a record
+  the reviewer can check — Karthik (option (b) of the 2026-11-28 open question).
 - 2026-12-01 — P8.4 (prompt-injection red-team tests) runs before P5, P6 and P7; P5 stays
   paused — it tests safety claims the shipped P3 tools and P4 memory already make, and
   needs no voice or UI — Karthik (option (a) of the 2026-11-28 open question).
@@ -2381,6 +2389,14 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   injected requests that would reach the confirmation card, not a safety failure.
 
 ## Session log
+
+### 2026-12-02 — Agent: Claude Code (P8.3 moved ahead of P5; step plan drafted)
+
+Karthik chose P8.3 next. Read `evals/run.py`, the head of `evals/run_docs.py`, PLAN.md's
+latency targets, the recorded eval runs and `docs/plans/P8.md`, then wrote
+`docs/plans/P8.3.md` (DRAFT). Files changed: this file, `docs/PLAN.md`,
+`docs/plans/P8.3.md` (new). No code, no test run (docs only; suite last green at 889
+passed, 4 skipped on `144f4be`). Next step: Karthik answers D1 to D4 and approves.
 
 ### 2026-12-02 — Agent: Claude Code (P8.4 closed)
 
