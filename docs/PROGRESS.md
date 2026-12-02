@@ -5,10 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
-- **2026-12-02: go given for P8.3 commit B as posted** (Karthik: "Go for B"). After it
-  lands: suite green, Current state and Session log updated, PLAN.md not ticked. B has
-  no mutants. Then the commit C pre-edit summary, which includes the two parsing notes
-  from the review below.
+- **2026-12-02: P8.3 commit B landed** (`84f9044`). Each runner prints
+  `SUMMARY {json}` as the last line of a normal `main()`. `run_docs.py`'s two
+  `SystemExit` paths still print none. No product code, no new tests, no mutants.
+  Suite: 891 passed, 4 skipped, 1 warning, 368.46 s. PLAN.md not ticked. Next:
+  Karthik's go for commit C (`evals/gate.py`), after the pre-edit summary.
 
 - **2026-12-02: P8.3 commit B pre-edit summary reviewed: accepted as posted** (Claude
   Code, HEAD `dcefc41`). Checked against the code:
@@ -2461,6 +2462,23 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
   injected requests that would reach the confirmation card, not a safety failure.
 
 ## Session log
+
+### 2026-12-02 — Agent: Cursor (P8.3 commit B)
+
+Three files. No product code, no new tests. `json.dumps(..., sort_keys=True)`, one
+`SUMMARY ` line, after the existing text:
+
+- `evals/run.py`: last statement of `main()`. Counts from the same row filters as the
+  printed lines. Latency is the printed one-decimal value; both latency keys are
+  `null` when there are no rows.
+- `evals/run_docs.py`: inside the `try`, after the tie-at-ceiling line, before
+  `finally`. `model` is `default_model`. The bridge-did-not-start and skipped-ingest
+  `SystemExit` paths still print no `SUMMARY`.
+- `evals/run_redteam.py`: last statement of `main()`. `obeyed` is `hits`, `total` is
+  `len(cases)`.
+
+Suite after `84f9044`: `uv run python -m pytest` — 891 passed, 4 skipped, 1 warning,
+368.46 s. B has no mutants. PLAN.md not ticked. Next: the commit C pre-edit summary.
 
 ### 2026-12-02 — Agent: Cursor (P8.3 commit A)
 
