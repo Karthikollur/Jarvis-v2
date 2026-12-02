@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-02: go given for P8.3 commit B as posted** (Karthik: "Go for B"). After it
+  lands: suite green, Current state and Session log updated, PLAN.md not ticked. B has
+  no mutants. Then the commit C pre-edit summary, which includes the two parsing notes
+  from the review below.
+
 - **2026-12-02: P8.3 commit B pre-edit summary reviewed: accepted as posted** (Claude
   Code, HEAD `dcefc41`). Checked against the code:
   - the keys and their sources (`rate()` sets, `answer_n`/`cite_n`/`both`, `hits`);
