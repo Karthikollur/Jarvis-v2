@@ -5,6 +5,10 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.1 plan APPROVED** (Karthik: "Approve P6.1"). Next: Cursor runs the
+  verify list in `docs/plans/P6.1.md` and posts the commit A pre-edit summary, then waits
+  for Karthik's go.
+
 - **2026-12-10: P6 (tkinter) APPROVED; P6.1 step plan drafted** (Claude Code). Karthik:
   "Approve, drop tray", so the tkinter design is approved and D10 = (a), no tray icon.
   PLAN.md P6.1 line updated. New `docs/plans/P6.1.md` (DRAFT): commit A is `ui/client.py`
