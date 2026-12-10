@@ -5,6 +5,22 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.1 commit A pre-edit summary reviewed: accepted with two plan
+  amendments** (Claude Code, HEAD `c35be97`). Cursor's verify all true; suite 904
+  passed, 4 skipped (module form; `rtk pytest` was blocked on `.venv\Scripts\pytest.exe`,
+  the known launcher). Assumptions 3 and 5 to 8 accepted as posted. Amendments:
+  - **Assumption 1, error mapping:** catching only `URLError` misses
+    `http.client.BadStatusLine` (an `HTTPException`, not an `OSError`; checked) and, on
+    a read timeout, a bare `TimeoutError`. Either would end commit B's worker thread
+    silently. `"down"` now covers any `OSError` plus `http.client.HTTPException`, with a
+    garbage-answer test and mutant M3b.
+  - **Assumption 2, a passed-in token** is now validated against the same pattern, as
+    core's client does (`tests/test_core.py` expects `BridgeClient(token="xyz")` to raise).
+  - **Assumption 4:** accepted. A non-ASCII file raises `from None`, because a
+    `UnicodeDecodeError` message names the byte.
+
+  Next: Karthik's go for commit A.
+
 - **2026-12-10: P6.1 plan APPROVED** (Karthik: "Approve P6.1"). Next: Cursor runs the
   verify list in `docs/plans/P6.1.md` and posts the commit A pre-edit summary, then waits
   for Karthik's go.
