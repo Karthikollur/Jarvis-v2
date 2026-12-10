@@ -5,6 +5,26 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.1 commit B pre-edit summary reviewed: accepted with plan amendments**
+  (Claude Code, HEAD `ecc1a1e`). Files, the Tk fixture, and assumptions 1 to 5, 7 and 8
+  accepted. Initial `bridge: …` and the `open_panel` split are accepted. Amendments to
+  section B:
+  - **`<Destroy>` filter (most important).** Checked: a root `<Destroy>` binding fires
+    for every child widget. As posted, destroying any widget would stop the worker; in
+    P6.3 that is every card that goes away. Also, `close()` would join twice (up to 2 s).
+    Now one path: `close()` only destroys, and the binding acts only for the root,
+    cancelling the drain `after`, then set and join once. New test and mutant M7.
+  - **No fixed 320×120.** The window sizes to its content, with `wraplength=300`, so
+    display scaling cannot clip text (rule 35).
+  - **Focus patch widened.** Checked: `tkinter.Misc.focus` is a separate attribute
+    bound to the original `focus_set`, so patching `focus_set` alone misses `.focus()`.
+    Patch `focus`, `focus_set`, `focus_force`, `grab_set` and `grab_set_global`.
+  - **Assumption 6:** also catch `OSError` at start (no terminal under P8.1).
+  - **Assumption 2:** the refused test sets `stop` in `finally`, so M4's looping thread
+    ends.
+
+  Next: Karthik's go for commit B.
+
 - **2026-12-10: P6.1 commit A (`4d9075e`) reviewed: ACCEPTED** (Claude Code).
   - **Diff:** matches amended section A. `ui/client.py` reads `ui.token` and never creates
     it; `urlsplit` loopback check; `ProxyHandler({})` opener; passed-in tokens validated;
