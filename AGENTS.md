@@ -13,7 +13,7 @@ inference and no API keys.
 - Voice: openWakeWord + whisper (CPU) + Piper TTS (CPU)
 - Memory: SQLite + local embeddings
 - Desktop control: native Windows tool service ("bridge"), Python + FastAPI + pywinauto
-- UI: Tauri 2 + React
+- UI: Python `tkinter` panel (Tauri dropped 2026-12-10: Smart App Control blocks cargo builds)
 
 It is NOT an operating system. It runs on top of Windows.
 
@@ -135,7 +135,7 @@ Commands:
 - OpenJarvis CLI, for debugging only (core uses the Python SDK):
   `$env:OPENJARVIS_HOME = "$PWD\.openjarvis"; $env:OPENJARVIS_CONFIG = "$PWD\core\config.toml"; uv run python -m openjarvis.cli ask --no-stream "hi"`
 - Bridge (dev): `uv run python -m uvicorn bridge.app:create_app --factory --host 127.0.0.1 --port 8765 --no-access-log`
-- UI (dev, from P6): `cd ui && npm run dev`
+- UI (dev, from P6): `uv run python -m ui`
 
 ## Repo map
 
@@ -150,7 +150,7 @@ bridge/                 native Windows tool service (127.0.0.1 only, token auth)
 safety/                 policy engine: tiers, allowed roots, taint, budgets, confirm queue, audit, quarantine
 memory/                 SQLite schema, ingestion, retrieval, approval queue
 voice/                  wake word, STT, TTS, push-to-talk
-ui/                     Tauri 2 + React desktop app
+ui/                     tkinter desktop panel (stdlib, no webview)
 config/                 allowed_roots.toml, apps.toml, scripts.toml
 evals/                  command and document eval sets + runner
 tests/                  unit and integration tests

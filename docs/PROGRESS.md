@@ -5,6 +5,21 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6 re-planned for tkinter (D1 decided); DRAFT** (Claude Code, HEAD
+  `b204abd`). Karthik chose tkinter after asking for a recommendation. `docs/plans/P6.md`
+  rewritten:
+  - one `uv run python -m ui` process; approval logic in `ui/cards.py` with no `tkinter`
+    import (D11); widgets touched only by the tk thread; HTTP on a worker thread;
+  - the request child is `[sys.executable, "-m", "core"]` inside a Windows Job Object
+    (rules 33 and 34). Checked: the venv `python.exe` is a launcher whose child is the
+    running interpreter, so a tree kill is needed;
+  - new rule 35: bidi and control characters are escaped before display;
+  - D7 is now "no new dependency"; new D10 (tray: drop it, recommended, or `pystray`).
+
+  AGENTS.md (stack, repo map, UI command) and PLAN.md (architecture line, P6.1 line)
+  updated for the stack change. Next: Karthik approves the tkinter P6 plan and answers
+  D10. Then Claude writes `docs/plans/P6.1.md` for Cursor.
+
 - **2026-12-10: P6.0 CLOSED: stopped at step 1, Smart App Control blocks cargo build
   scripts. D1 needed** (Cursor ran it; Claude Code reviewed and recorded, because Cursor
   reported in chat and made no step 7 commit). Records:
@@ -1640,7 +1655,8 @@ Newest session entry goes at the top of the Session log.
 
 ## Open questions for Karthik
 
-- **2026-12-10: P6 D1, the UI stack now that Tauri cannot build** (Claude Code). P6.0
+- **2026-12-10: P6 D1, the UI stack now that Tauri cannot build** (Claude Code).
+  ANSWERED 2026-12-10: (c1) tkinter (Decisions). P6.0
   step 1 proved that SAC refuses cargo's build-script helpers (Current state). AGENTS.md
   forbids turning SAC off, and the stack changes only with Karthik's OK.
   - (a) **Code-signing certificate.** It does not fix this. cargo makes and runs new
@@ -1959,6 +1975,10 @@ Newest session entry goes at the top of the Session log.
 
 Format: `YYYY-MM-DD — decision — reason — who`
 
+- 2026-12-10 — P6 UI stack: Python `tkinter` replaces Tauri 2 + React (P6 D1 (c1)) —
+  Smart App Control refuses cargo's build-script helpers (P6.0), so no Tauri build can
+  run here. tkinter is stdlib, PSF-signed, checked to run, and gives the approval path
+  the smallest attack surface (no web server, no HTML rendering) — Karthik.
 - 2026-12-10 — P6 design approved: D2 per-request `uv run python -m core` child, text on
   stdin; D3 `/events` ring route; D4 approval guards; D5 memory routes in P6.4; D6
   `/stats` route; D7 frontend and crate list (each download still asked when it runs);

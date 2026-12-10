@@ -53,7 +53,7 @@ Never in the prompt.
 - `bridge` — Python FastAPI service on Windows, bound to `127.0.0.1` only, requires a random
   per-install token header. Uses pywinauto / pywin32. Hosts the policy engine.
 - `voice` — Python process: openWakeWord, whisper, Piper.
-- `ui` — Tauri 2 + React. Shows live steps, T2 confirmations, audit log, memory manager, Stop.
+- `ui` — Python `tkinter` panel (Tauri dropped 2026-12-10, P6 D1). Shows live steps, T2 confirmations, audit log, memory manager, Stop.
 
 **Sandbox folder:** `C:\JarvisSandbox`. The only allowed file root in v1. Karthik alone can add
 roots in `config/allowed_roots.toml`.
@@ -256,12 +256,12 @@ in a row.
 
 ### P6 — Desktop UI (~1 week)
 
-Phase design (re-planned text-only, approved 2026-12-10): `docs/plans/P6.md`.
+Phase design (re-planned for tkinter 2026-12-10; draft, not approved): `docs/plans/P6.md`.
 
 - [x] P6.0 Spike, scratch only: does a cargo / Tauri build run under Smart App Control, and
       can its Rust side reach the bridge and start `uv run python`? Plan: `docs/plans/P6.0.md`.
       Closed 2026-12-10: blocked at step 1 (SAC refuses cargo build scripts); D1 open.
-- [ ] P6.1 Tauri 2 + React shell: floating panel + tray icon.
+- [ ] P6.1 tkinter shell: always-on-top panel; tray icon per P6 D10.
 - [ ] P6.2 Live task steps and a text request box (voice state animation moved to P5.6).
 - [ ] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests
       (D4): names built to mislead (look-alike folders, very long paths, a name that
