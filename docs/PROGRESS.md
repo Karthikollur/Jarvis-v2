@@ -5,6 +5,29 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.1 commit A (`4d9075e`) reviewed: ACCEPTED** (Claude Code).
+  - **Diff:** matches amended section A. `ui/client.py` reads `ui.token` and never creates
+    it; `urlsplit` loopback check; `ProxyHandler({})` opener; passed-in tokens validated;
+    `"down"` for any `OSError` or `http.client.HTTPException`; non-ASCII `from None`.
+    No change outside `ui/`, `tests/` and PROGRESS.md.
+  - **Tests:** every case on the plan's list. The symlink case skips (this account has no
+    symlink privilege); the junction-folder case covers the same reparse-point branch.
+    The proxy test reloads `ui.client` after setting the env. That is needed, because
+    `ProxyHandler()` reads the proxy env when it is built, at import.
+  - **Mutants**, reviewer's runs, each reverted, `ui/client.py` byte-identical after:
+    M1 2 failed, M2 1, M3 2, M3b 1. These match the implementer's.
+  - **Suite**, reviewer's run: 919 passed, 5 skipped, 1 warning, 529.79 s. Run as
+    `rtk proxy uv run python -m pytest`, because the plain command was rewritten by
+    `rtk` to the blocked `.venv\Scripts\pytest.exe` and did not run.
+  - **Note for P6.3 planning:** once `poll` parses `/pending` JSON it can raise, and a
+    dead worker thread would leave the panel showing stale cards with no sign. P6.3 adds
+    a drain-loop check (`thread.is_alive()`) that shows "poll stopped". Not needed in
+    P6.1, because `health()` never raises (proven by the tests above).
+
+  Next: Cursor posts the commit B pre-edit summary (`ui/app.py`, `ui/__main__.py`,
+  `tests/test_ui_panel.py`); the reviewer checks it; Karthik's go. P6.1 is ticked after
+  commit B and Karthik's manual check.
+
 - **2026-12-10: P6.1 commit A landed** (Cursor). `ui/client.py`, empty `ui/__init__.py`,
   `tests/test_ui_client.py`; `ui/.gitkeep` removed. Suite 919 passed, 5 skipped, 1 warning,
   611.81 s. Mutants M1, M2, M3 and M3b each killed their named case and were reverted.
@@ -2695,6 +2718,36 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-10 — Agent: Claude Code (P6 re-planned, P6.0 reviewed, tkinter chosen, P6.1 planned, commit A reviewed)
+
+Planner and reviewer only; no product code written.
+
+- **Phase order** (Karthik): P6 text-only, then P7, then P8.1 and P8.2, then P5 voice.
+  The voice state animation moved from P6.2 to a new P5.6.
+- **`docs/plans/P6.md`** re-planned twice: text-only with Tauri (approved), then tkinter
+  after P6.0 (approved, D10 (a): no tray icon). AGENTS.md (stack, repo map, UI command)
+  and PLAN.md (architecture line, P6.0 and P6.1 lines) updated to match.
+- **P6.0 spike** (`docs/plans/P6.0.md`): Cursor ran step 1. Smart App Control refused
+  cargo's `build-script-build.exe` (Code Integrity 3033 / 3077 / 3089). Closed and
+  ticked. The reviewer checked that `tkinter` loads from `uv run python` and that its
+  DLLs are PSF-signed.
+- **`docs/plans/P6.1.md`** written, approved, then amended twice after Cursor's pre-edit
+  summaries:
+  - verify: the `ui/` line, `--vcs none`, and a PID baseline in the P6.0 probe;
+  - section A: error mapping, and the passed-in token check.
+- **Commit A** (`4d9075e`) reviewed and accepted. Tests run by the reviewer:
+  - `tests/test_ui_client.py`: 15 passed, 1 skipped;
+  - mutants: M1 2 failed, M2 1, M3 2, M3b 1;
+  - full suite: 919 passed, 5 skipped, 1 warning.
+- **Stopped at:** P6.1 commit B not started. Next: Cursor posts the commit B pre-edit
+  summary; the reviewer checks it against section B; Karthik gives the go.
+- **Environment notes:**
+  - On this laptop, `rtk` rewrites `uv run python -m pytest` into the blocked
+    `.venv\Scripts\pytest.exe`, in both Claude Code's and Cursor's shells. Use
+    `rtk proxy uv run python -m pytest`.
+  - `claude-mem.exe` is blocked by Smart App Control when PowerShell starts. That is
+    Karthik's tool, outside the repo.
 
 ### 2026-12-10 — Agent: Cursor (P6.1 commit A)
 
