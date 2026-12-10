@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.1 commit A landed** (Cursor). `ui/client.py`, empty `ui/__init__.py`,
+  `tests/test_ui_client.py`; `ui/.gitkeep` removed. Suite 919 passed, 5 skipped, 1 warning,
+  611.81 s. Mutants M1, M2, M3 and M3b each killed their named case and were reverted.
+  PLAN.md not ticked. Next: Karthik's go for commit B (panel and worker).
+
 - **2026-12-10: P6.1 commit A pre-edit summary reviewed: accepted with two plan
   amendments** (Claude Code, HEAD `c35be97`). Cursor's verify all true; suite 904
   passed, 4 skipped (module form; `rtk pytest` was blocked on `.venv\Scripts\pytest.exe`,
@@ -2690,6 +2695,41 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-10 — Agent: Cursor (P6.1 commit A)
+
+`ui/client.py`, empty `ui/__init__.py`, `tests/test_ui_client.py`. Deleted `ui/.gitkeep`.
+No edits under `bridge/`, `core/`, `safety/`, `config/`, `memory/` or `evals/`. Stdlib
+only. `ui/` does not call `load_token`. The test file does, the same way `tests/test_core.py`
+does, to read the token a temporary bridge wrote.
+
+`health()`: HTTP 200 is `ok`; 401 and 403 are `refused`; any other `HTTPError` is
+`error <status>`; any other `OSError` or `http.client.HTTPException` is `down`. A token
+passed in must match `[0-9a-f]{64}`. A non-ASCII file raises `Invalid ui token` with
+`from None`. The opener is a class attribute built with `ProxyHandler({})`. The proxy
+test reloads the module after setting `HTTP_PROXY` and `http_proxy`, because that opener
+is built at import: without the reload, dropping `ProxyHandler({})` would not see the
+env the test sets, and M2 would not fail.
+
+The symlink case skipped (`this account may not create symlinks`). The junction-folder
+case ran.
+
+New file, before the mutants: 15 passed, 1 skipped, 5.50 s. Mutants on that file, each
+reverted, `ui/client.py` byte-for-byte restored after each. A mutant counts as killed
+only because its named case failed.
+
+| Mutant | Named case | Result |
+|---|---|---|
+| M1 `startswith("http://127.0.0.1:")` | `test_bad_base_raises[http://127.0.0.1:80@example.com]` | 2 failed, 13 passed, 1 skipped, 5.17 s. Also failed `test_bad_base_raises[http://127.0.0.1:8765/x]` |
+| M2 `build_opener()` with no `ProxyHandler({})` | `test_proxy_env_is_ignored` | 1 failed, 14 passed, 1 skipped. Got `down` instead of `error 500` |
+| M3 pattern `[0-9a-fA-F]{64}` | `test_rejects_xyz_and_uppercase_tokens` (`"A" * 64`) | 2 failed, 13 passed, 1 skipped, 5.47 s. Also failed `test_read_token_errors_hide_the_token_text` (uppercase file). `"xyz"` still raised |
+| M3b catch only `URLError` | `test_garbage_answer_is_down` | 1 failed, 14 passed, 1 skipped, 4.84 s. `http.client.BadStatusLine: garbage` |
+
+Suite after the restores: `uv run python -m pytest` (module entry; `rtk pytest` is the known
+blocked `.venv\Scripts\pytest.exe`) — 919 passed, 5 skipped, 1 warning, 611.81 s.
+Was 904 passed, 4 skipped. PLAN.md not ticked.
+
+Next: Karthik's go for commit B (`ui/app.py`, `ui/__main__.py`, `tests/test_ui_panel.py`).
 
 ### 2026-12-02 — Agent: Claude Code (P8.3 commits B and C reviewed; gate run; P8.3 closed)
 
