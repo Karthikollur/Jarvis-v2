@@ -5,6 +5,12 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.1 commit B landed** (Cursor). `ui/app.py`, `ui/__main__.py`,
+  `tests/test_ui_panel.py`. Suite 928 passed, 5 skipped, 1 warning, 435.75 s. Mutants M4
+  to M7 each killed their named test and were reverted. PLAN.md not ticked. Next:
+  Karthik's manual check (bridge up, no focus steal, stop the bridge, close the panel),
+  then the reviewer ticks P6.1.
+
 - **2026-12-10: P6.1 commit B pre-edit summary reviewed: accepted with plan amendments**
   (Claude Code, HEAD `ecc1a1e`). Files, the Tk fixture, and assumptions 1 to 5, 7 and 8
   accepted. Initial `bridge: …` and the `open_panel` split are accepted. Amendments to
@@ -2738,6 +2744,45 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-10 — Agent: Cursor (P6.1 commit B)
+
+`ui/app.py`, `ui/__main__.py`, `tests/test_ui_panel.py`. No edits under `bridge/`,
+`core/`, `safety/`, `config/`, `memory/` or `evals/`. Stdlib only. `ui/` does not call
+`load_token`.
+
+`poll` queues `health()` and returns on `"refused"` or when `stop` is set. `Panel` is
+title `Jarvis`, `-topmost`, `resizable(False, False)`, one label with `wraplength=300`,
+no fixed geometry. The label starts `bridge: …`. Refused shows
+`bridge: token refused (restart the UI)`. The worker is a daemon thread named `ui-poll`
+and holds no widget. `close()` only calls `root.destroy()`. The root `<Destroy>` handler
+runs only when `event.widget is root`: cancel the drain `after`, set `stop`, join up to
+1 s, once. `open_panel` catches `RuntimeError` and `OSError`, shows `str(error)`, and
+starts no worker. The real token file is not touched; the tests patch `read_token`.
+
+The Tk fixture withdraws a real root and destroys it afterwards. Creating `Tk()` sometimes
+fails one library read on this machine (`tk.tcl` / `init.tcl`); the fixture tries up to
+five times. `winfo_exists()` after `destroy()` raises `TclError`, and that counts as gone.
+
+New file, before the mutants: 9 passed, 4.97 s. Mutants on `ui/app.py`, each reverted,
+file byte-for-byte restored after each. A mutant counts as killed only because its named
+test failed.
+
+| Mutant | Named test | Result |
+|---|---|---|
+| M4 no return on `"refused"` | `test_poll_refused_calls_health_once` | 1 failed, 8 passed, 5.59 s. The worker was still alive at 0.5 s. `stop.set()` in `finally` ended it |
+| M5 no `-topmost` | `test_panel_is_topmost` | 1 failed, 8 passed, 5.00 s. Attribute was `0` |
+| M6 `focus_force()` at the end of `__init__` | `test_panel_does_not_take_focus` | 1 failed, 8 passed, 0.97 s. `AssertionError: focus` |
+| M7 no `event.widget is root` filter | `test_destroying_a_child_leaves_the_worker_running` | 1 failed, 8 passed, 5.06 s. `ui-poll` was already gone after the child `Label` was destroyed |
+
+Suite after the restores: `uv run python -m pytest` (module entry; `rtk pytest` is the
+known blocked `.venv\Scripts\pytest.exe`) — 928 passed, 5 skipped, 1 warning, 435.75 s.
+Was 919 passed, 5 skipped. PLAN.md not ticked.
+
+Next: Karthik's manual check. Bridge running: `bridge: ok` and the panel stays above
+other windows. Click another window and type: the panel does not take focus. Stop the
+bridge: within about 2 s, `bridge: down`; start it again: `bridge: ok`. Close the panel:
+the process exits within about 1 s. Then the reviewer ticks P6.1.
 
 ### 2026-12-10 — Agent: Claude Code (P6 re-planned, P6.0 reviewed, tkinter chosen, P6.1 planned, commit A reviewed)
 
