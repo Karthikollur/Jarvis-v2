@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.0 plan APPROVED** (Karthik: "Approve P6.0"). Next: Cursor runs the
+  "Verify before executing" list in `docs/plans/P6.0.md` and posts the step 0 pre-edit
+  summary, then waits for Karthik's go. No step runs before that go, and each download
+  waits for his yes.
+
 - **2026-12-10: P6 design APPROVED; P6.0 step plan drafted** (Claude Code, HEAD
   `f24d9de`). Karthik: "Approve as recommended", so D2 to D8 of `docs/plans/P6.md` are
   decided as recommended. D1 stays open and is needed only if the spike is blocked.
