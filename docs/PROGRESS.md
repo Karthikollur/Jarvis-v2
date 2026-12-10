@@ -5,6 +5,16 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6 design APPROVED; P6.0 step plan drafted** (Claude Code, HEAD
+  `f24d9de`). Karthik: "Approve as recommended", so D2 to D8 of `docs/plans/P6.md` are
+  decided as recommended. D1 stays open and is needed only if the spike is blocked.
+  PLAN.md: P6.0 added in front of P6.1 (D8). New `docs/plans/P6.0.md` (DRAFT): scratch
+  only, cheapest probe first. Step 1 is a cargo build with a `build.rs` and no download,
+  which answers the Smart App Control question before any npm or crate download. Step 2
+  shows whether `python` outlives a killed `uv`, which decides how P6 rule 34 is built.
+  Next: Karthik approves P6.0.md, then Cursor runs its verify list and posts the step 0
+  pre-edit summary.
+
 - **2026-12-10: P6 re-planned text-only; voice moved last** (Claude Code, HEAD `9b5ecab`).
   Karthik chose P6 without voice and said "Leave voice as the last thing to do". New phase
   order: P6, P7, P8.1 and P8.2, then P5 (Decisions). `docs/plans/P6.md` rewritten. The UI
@@ -1871,6 +1881,11 @@ Newest session entry goes at the top of the Session log.
 
 Format: `YYYY-MM-DD — decision — reason — who`
 
+- 2026-12-10 — P6 design approved: D2 per-request `uv run python -m core` child, text on
+  stdin; D3 `/events` ring route; D4 approval guards; D5 memory routes in P6.4; D6
+  `/stats` route; D7 frontend and crate list (each download still asked when it runs);
+  D8 P6.0 spike added. D1 open until the spike says it is needed — Karthik ("Approve as
+  recommended").
 - 2026-12-10 — Voice (P5) moves to the end of the phase order: P6 (text-only), P7, P8.1
   and P8.2, then P5. P6.2's voice state animation becomes P5.6 — Karthik wants the UI and
   workflows usable before voice — Karthik ("Leave voice as the last thing to do").

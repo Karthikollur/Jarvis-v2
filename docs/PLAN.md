@@ -256,8 +256,10 @@ in a row.
 
 ### P6 — Desktop UI (~1 week)
 
-Phase design (re-planned text-only 2026-12-10; draft, not approved): `docs/plans/P6.md`.
+Phase design (re-planned text-only, approved 2026-12-10): `docs/plans/P6.md`.
 
+- [ ] P6.0 Spike, scratch only: does a cargo / Tauri build run under Smart App Control, and
+      can its Rust side reach the bridge and start `uv run python`? Plan: `docs/plans/P6.0.md`.
 - [ ] P6.1 Tauri 2 + React shell: floating panel + tray icon.
 - [ ] P6.2 Live task steps and a text request box (voice state animation moved to P5.6).
 - [ ] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests
