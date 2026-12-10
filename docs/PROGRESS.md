@@ -5,6 +5,24 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.1 commit B (`b18e5a5`) reviewed: ACCEPTED; manual check pending**
+  (Claude Code).
+  - **Diff:** matches amended section B. `poll` takes no Tk object. `close()` only
+    destroys. The `<Destroy>` handler returns unless `event.widget is root`, runs once,
+    cancels the drain `after`, sets `stop`, and joins for 1 s. No fixed geometry;
+    `wraplength=300`. `open_panel` catches `RuntimeError` and `OSError`, then starts no
+    worker. The label only ever shows fixed strings and the client's state words.
+  - **Tests:** every case on the list. The focus test patches all five names, and the
+    child-widget test destroys a `Label` and checks that `ui-poll` lives.
+  - **Mutants**, reviewer's runs, each reverted, `ui/app.py` byte-identical after:
+    M4, M5, M6 and M7 each failed 1. These match the implementer's.
+  - **Suite**, reviewer's run (`rtk proxy`): 928 passed, 5 skipped, 1 warning, 447.30 s.
+  - **Nit, no change:** `open_panel` and `Panel` both set the title, `-topmost` and
+    `resizable`. Harmless; drop the copy in `open_panel` when P6.3 touches the file.
+
+  Next: Karthik's manual check, the four steps in `docs/plans/P6.1.md`. Then the
+  reviewer ticks P6.1 and writes the P6.3 step plan (cards; section B of P6.md).
+
 - **2026-12-10: P6.1 commit B landed** (Cursor). `ui/app.py`, `ui/__main__.py`,
   `tests/test_ui_panel.py`. Suite 928 passed, 5 skipped, 1 warning, 435.75 s. Mutants M4
   to M7 each killed their named test and were reverted. PLAN.md not ticked. Next:
