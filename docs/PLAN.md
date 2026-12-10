@@ -258,8 +258,9 @@ in a row.
 
 Phase design (re-planned text-only, approved 2026-12-10): `docs/plans/P6.md`.
 
-- [ ] P6.0 Spike, scratch only: does a cargo / Tauri build run under Smart App Control, and
+- [x] P6.0 Spike, scratch only: does a cargo / Tauri build run under Smart App Control, and
       can its Rust side reach the bridge and start `uv run python`? Plan: `docs/plans/P6.0.md`.
+      Closed 2026-12-10: blocked at step 1 (SAC refuses cargo build scripts); D1 open.
 - [ ] P6.1 Tauri 2 + React shell: floating panel + tray icon.
 - [ ] P6.2 Live task steps and a text request box (voice state animation moved to P5.6).
 - [ ] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests

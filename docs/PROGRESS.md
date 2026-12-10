@@ -5,6 +5,29 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.0 CLOSED: stopped at step 1, Smart App Control blocks cargo build
+  scripts. D1 needed** (Cursor ran it; Claude Code reviewed and recorded, because Cursor
+  reported in chat and made no step 7 commit). Records:
+  - Step 1: `cargo new --bin --vcs none spike/p6.0/probe` exit 0, 3.7 s, no download.
+    `cargo run --release` exit 101 in 3.5 s. The build script did not run and no binary
+    was produced.
+  - Code Integrity, 2026-12-10 17:44:48 +05:30, policy `VerifiedAndReputableDesktop`
+    `{0283ac0f-fff1-49ae-ada1-8a933130cad6}`: 3033 / 3077 / 3089. `cargo.exe` (rustup
+    stable msvc) was refused loading `...\build\probe-*\build-script-build.exe`
+    (unsigned, publisher unknown, SHA1 `FF853FB0...AF27`, status `0xc0e90002`). Target
+    dir was Cursor's sandbox cache under `%TEMP%`; the path does not matter to SAC.
+    `rtk` was not in the process chain.
+  - Step 2 not run. Steps 3 to 6 not run; nothing downloaded.
+  - Probe left in `spike/p6.0/probe` (ignored).
+
+  Reading: every cargo build compiles and runs fresh unsigned helpers, each with a new
+  hash and no reputation, so no Rust or Tauri build can run on this laptop while SAC is
+  on. Per the plan's Done-when, this outcome closes P6.0; PLAN.md ticked by the reviewer.
+  Reviewer check for option (c1): `uv run python` created a hidden `tkinter.Tk()` window
+  with `-topmost` (Tk 8.6.15, `win32`); `_tkinter.pyd`, `tcl86t.dll` and `tk86t.dll` are
+  Authenticode-valid, signed by the Python Software Foundation. Next: Karthik chooses D1
+  (Open questions, 2026-12-10). Claude then re-plans P6 sections B to F for the choice.
+
 - **2026-12-10: P6.0 step 0 pre-edit summary reviewed: accepted with plan amendments**
   (Claude Code, HEAD `da72c84`). Cursor's verify: suite 904 passed, 4 skipped; SAC on
   (`VerifiedAndReputablePolicyState=1`); host `x86_64-pc-windows-msvc`; WebView2
@@ -1616,6 +1639,32 @@ Newest session entry goes at the top of the Session log.
   `$env:OPENJARVIS_HOME = "$PWD\.openjarvis"; $env:OPENJARVIS_CONFIG = "$PWD\core\config.toml"; uv run python -m openjarvis.cli ask --no-stream "hi"`
 
 ## Open questions for Karthik
+
+- **2026-12-10: P6 D1, the UI stack now that Tauri cannot build** (Claude Code). P6.0
+  step 1 proved that SAC refuses cargo's build-script helpers (Current state). AGENTS.md
+  forbids turning SAC off, and the stack changes only with Karthik's OK.
+  - (a) **Code-signing certificate.** It does not fix this. cargo makes and runs new
+    unsigned helpers on every build, and they cannot be signed mid-build. Workable only
+    if builds move to another machine (CI) and only the final app is signed. That means
+    a paid certificate, a network build loop and slow iteration. Not recommended.
+  - (b) **React in an Edge app window** (`msedge --app=http://127.0.0.1:<port>`), served
+    by a small Python server that holds `ui.token`. Keeps React. Costs: any browser tab
+    can send requests to `127.0.0.1`, so the server needs Host, Origin and a per-launch
+    secret check on every call. The frontend build (Vite's esbuild or rolldown native
+    binaries) is another SAC reputation lottery, so it needs another spike. No tray icon,
+    no always-on-top panel.
+  - (c1) **tkinter (Python stdlib).** Checked today: it loads, it is PSF-signed, and
+    `-topmost` works. No new dependency, no HTTP server for the UI, no HTML rendering of
+    untrusted text: the smallest attack surface for the one approval path. Costs: React
+    dropped, a plainer look, and no tray icon unless a dependency (`pystray`, pure
+    Python) is approved or the tray is dropped from P6.1.
+  - (c2) **pywebview.** Keeps HTML, but loads .NET / pythonnet DLLs (reputation lottery)
+    and still needs a frontend build. Not recommended.
+
+  Recommended: (c1). The approval path is the security-critical part of P6, and (c1) is
+  the only option already proven to run here. P6 rules 29 to 34 carry over, with "Rust"
+  replaced by "the UI process". The step 2 question (does `python` outlive a killed
+  `uv`?) moves into the re-plan as a small Python probe.
 
 - **2026-11-28: what to work on while P5 is paused** (Claude Code). ANSWERED 2026-12-01:
   (a), P8.4 (Decisions). P6 is not a clean
