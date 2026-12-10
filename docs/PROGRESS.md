@@ -5,6 +5,17 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6 re-planned text-only; voice moved last** (Claude Code, HEAD `9b5ecab`).
+  Karthik chose P6 without voice and said "Leave voice as the last thing to do". New phase
+  order: P6, P7, P8.1 and P8.2, then P5 (Decisions). `docs/plans/P6.md` rewritten. The UI
+  sends each typed request to a `uv run python -m core` child with the text on stdin
+  (D2), and Stop ends that child's whole process tree (rule 34). The voice state
+  animation moves from P6.2 to a new P5.6. PLAN.md: P5 note, P5.6 added, P6.2 reworded;
+  P6.0 is not added until D8 is approved. Status: DRAFT, not approved; no code, no tests
+  run. Next: Karthik answers D2 to D8 (D1 only if the spike is blocked). Then Claude
+  writes the step-level plan `docs/plans/P6.0.md` (Tauri spike under Smart App Control).
+  Cursor carries it out.
+
 - **2026-12-02: P8.3 CLOSED and ticked** (Claude Code). Commit C (`cd3fbeb`, record
   `5424009`) reviewed: ACCEPTED.
   - **Diff:** matches section C plus C1 (`PYTHONIOENCODING=utf-8`, bytes decoded as UTF-8
@@ -1860,6 +1871,9 @@ Newest session entry goes at the top of the Session log.
 
 Format: `YYYY-MM-DD — decision — reason — who`
 
+- 2026-12-10 — Voice (P5) moves to the end of the phase order: P6 (text-only), P7, P8.1
+  and P8.2, then P5. P6.2's voice state animation becomes P5.6 — Karthik wants the UI and
+  workflows usable before voice — Karthik ("Leave voice as the last thing to do").
 - 2026-12-02 — P8.3 (gate script and offline test) runs next, before P5, P6 and P7; P5
   stays paused — one command makes every later phase gate cheaper and leaves a record
   the reviewer can check — Karthik (option (b) of the 2026-11-28 open question).

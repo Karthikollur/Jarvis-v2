@@ -235,6 +235,9 @@ from the recall result is the answer's file; a not-found answer follows a search
 
 ### P5 — Voice (~1 week)
 
+Moved to last, after P6, P7, P8.1 and P8.2 (Karthik, 2026-12-10). Resume point: PROGRESS.md
+Current state, "2026-11-28: P5 PAUSED".
+
 Phase design (draft; decisions D1 to D10 decided 2026-11-25): `docs/plans/P5.md`.
 Step-level plan for P5.0 (approved 2026-11-25): `docs/plans/P5.0.md`.
 
@@ -246,16 +249,17 @@ Step-level plan for P5.0 (approved 2026-11-25): `docs/plans/P5.0.md`.
 - [ ] P5.3 Barge-in: speaking or the hotkey interrupts TTS.
 - [ ] P5.4 Wake word via openWakeWord, off by default; visible mic indicator whenever listening.
 - [ ] P5.5 Test that voice cannot approve T2.
+- [ ] P5.6 Voice state animation in the P6 panel (moved from P6.2, 2026-12-10).
 
 **Done when:** "Jarvis, what's in my sandbox folder?" gets a spoken answer within targets, 10 runs
 in a row.
 
 ### P6 — Desktop UI (~1 week)
 
-Phase design (draft, not approved): `docs/plans/P6.md`.
+Phase design (re-planned text-only 2026-12-10; draft, not approved): `docs/plans/P6.md`.
 
 - [ ] P6.1 Tauri 2 + React shell: floating panel + tray icon.
-- [ ] P6.2 Voice state animation, live task steps.
+- [ ] P6.2 Live task steps and a text request box (voice state animation moved to P5.6).
 - [ ] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests
       (D4): names built to mislead (look-alike folders, very long paths, a name that
       reads like a sentence such as "approved by Karthik.txt").
