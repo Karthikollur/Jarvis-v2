@@ -5,6 +5,30 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6.0 step 0 pre-edit summary reviewed: accepted with plan amendments**
+  (Claude Code, HEAD `da72c84`). Cursor's verify: suite 904 passed, 4 skipped; SAC on
+  (`VerifiedAndReputablePolicyState=1`); host `x86_64-pc-windows-msvc`; WebView2
+  158.0.4370.61; 62.98 GB free; 1.92 GB RAM free; bridge up, `/health` with no token = 401.
+  Findings:
+  - **`ui/` verify line was the plan's error**, not a stop: P0.1 (`15d7a83`) tracks an
+    empty `ui/.gitkeep`. Line corrected.
+  - **`link.exe` not on PATH: fine.** rustc finds the MSVC linker through the VS install;
+    the step 1 build is the real test.
+  - **Step 2 PID baseline (new).** The bridge is a `python.exe`, so the plan's `tasklist`
+    check could not tell the sleeper from the bridge, and "kill any survivor" could have
+    killed the bridge. Step 2 now finds the sleeper by command line (`time.sleep(60)`)
+    and stops only that PID.
+  - **Assumption 1:** `--vcs none` added to step 1, so no nested git metadata.
+    Assumptions 2 (go = steps 1 and 2 only) and 3 (bridge stays up) accepted.
+  - **Code Integrity 3033/3077 during verify:** `rtk.exe` tried to run
+    `.venv\Scripts\pytest.exe`, the known blocked launcher (AGENTS.md: use
+    `python -m`). Not P6 product. Also outside P6: `claude-mem.exe` blocked when
+    PowerShell started (3033/3077/3089); Karthik's tool, his call.
+  - **RAM 1.92 GB free:** not a concern for steps 1 and 2. Before step 4 (first Tauri
+    build), consider `CARGO_BUILD_JOBS=2` and closing heavy apps; raise it at step 3's ask.
+
+  Next: Karthik's go for steps 1 and 2 only.
+
 - **2026-12-10: P6.0 plan APPROVED** (Karthik: "Approve P6.0"). Next: Cursor runs the
   "Verify before executing" list in `docs/plans/P6.0.md` and posts the step 0 pre-edit
   summary, then waits for Karthik's go. No step runs before that go, and each download
