@@ -256,12 +256,12 @@ in a row.
 
 ### P6 — Desktop UI (~1 week)
 
-Phase design (re-planned for tkinter 2026-12-10; draft, not approved): `docs/plans/P6.md`.
+Phase design (tkinter, approved 2026-12-10): `docs/plans/P6.md`.
 
 - [x] P6.0 Spike, scratch only: does a cargo / Tauri build run under Smart App Control, and
       can its Rust side reach the bridge and start `uv run python`? Plan: `docs/plans/P6.0.md`.
       Closed 2026-12-10: blocked at step 1 (SAC refuses cargo build scripts); D1 open.
-- [ ] P6.1 tkinter shell: always-on-top panel; tray icon per P6 D10.
+- [ ] P6.1 tkinter shell: always-on-top panel with bridge health; no tray icon (P6 D10).
 - [ ] P6.2 Live task steps and a text request box (voice state animation moved to P5.6).
 - [ ] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests
       (D4): names built to mislead (look-alike folders, very long paths, a name that

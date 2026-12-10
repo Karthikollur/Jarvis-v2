@@ -5,6 +5,17 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-10: P6 (tkinter) APPROVED; P6.1 step plan drafted** (Claude Code). Karthik:
+  "Approve, drop tray", so the tkinter design is approved and D10 = (a), no tray icon.
+  PLAN.md P6.1 line updated. New `docs/plans/P6.1.md` (DRAFT): commit A is `ui/client.py`
+  (ui-role client, read-only token, strict loopback parse, no proxies, `health()`);
+  commit B is `ui/app.py` + `ui/__main__.py` (topmost panel, worker thread + queue,
+  bridge health). Mutants M1 to M6. Found while planning: core's base check
+  (`startswith("http://127.0.0.1:")`) would pass `http://127.0.0.1:80@example.com`. Not
+  exploitable, because core's base is a constant; recorded, not changed. Next: Karthik
+  approves P6.1.md, then Cursor runs its verify list and posts the commit A pre-edit
+  summary.
+
 - **2026-12-10: P6 re-planned for tkinter (D1 decided); DRAFT** (Claude Code, HEAD
   `b204abd`). Karthik chose tkinter after asking for a recommendation. `docs/plans/P6.md`
   rewritten:
