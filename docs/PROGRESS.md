@@ -5,6 +5,28 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit C pre-edit summary reviewed: accepted with two changes**
+  (Claude Code, HEAD `54e371a`). Files, Text card, scrollbar, `takefocus=0`, root-only
+  `<Control-Return>`, click thread, clear-on-non-ok, `RecursionError`, `open_panel` nit
+  and the `core` string are accepted as summarised. Plan section C amended.
+  - **Change 1 (double send):** the summary disables the buttons after a click, but
+    `Ctrl+Enter` asks only `Cards.click`, which still says `"send"` until the next poll
+    drops the item. A second POST would be possible. The button and `Ctrl+Enter` share
+    one handler that refuses a decided card. New test.
+  - **Change 2 (grey for good):** the `after(700)` callback should not also require
+    `can_approve`. A Tk timer firing a millisecond early against `time.monotonic()`
+    would leave Approve disabled with no re-arm. `Cards.click` already gates the send.
+  - **Accepted (plan amended):** rule 4 as a `("pending", "dead", None)` sentinel from a
+    catch around the whole poll loop. Right reason: `is_alive()` alone would turn
+    `token refused` into `poll stopped`.
+  - **Accepted, no change:** the scrollbar is always shown (its thumb is the marker);
+    a Deny that gets no answer leaves the card undecidable until it expires (fails
+    closed); `evals/run.py` keeps `tab 2` (outside the plan).
+  - Every test bullet in section C is still required, including the two-item case and
+    the click whose fake client raises.
+
+  Next: Cursor confirms the two changes; Karthik's go for commit C.
+
 - **2026-12-11: P6.3 commit B (`e9a2588`) reviewed: ACCEPTED** (Claude Code).
   - **Diff:** matches amended section B. `ui/cards.py` has no `tkinter` import.
     - `escape` covers `Cc`, `Cf`, `Cs`, `Zl` and `Zp`.
