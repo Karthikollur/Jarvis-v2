@@ -24,6 +24,8 @@ Newest session entry goes at the top of the Session log.
     closed); `evals/run.py` keeps `tab 2` (outside the plan).
   - Every test bullet in section C is still required, including the two-item case and
     the click whose fake client raises.
+  - **Suite at `54e371a`**, reviewer's run (`rtk proxy`): 970 passed, 5 skipped,
+    1 warning, 673.07 s (slow run; same counts as commit B).
 
   Next: Cursor confirms the two changes; Karthik's go for commit C.
 
