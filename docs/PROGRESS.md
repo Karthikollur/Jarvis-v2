@@ -5,6 +5,17 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 C2 pre-edit summary reviewed: accepted as written** (Claude Code,
+  HEAD `fe65678`). Assumptions 1 to 4 accepted.
+  - **1. Same card = same `shown_at`.** Right: a changed item gets a new `shown_at` and
+    starts at the top. Two cards can share one `shown_at` only inside one drain, and the
+    first was never on screen, so its fraction is 0 and nothing wrong is restored.
+  - **3. Exact equality** holds: the saved fraction is read back after `yview_moveto`,
+    so it is already line-aligned, and lowering `time_left` does not change the line
+    count.
+
+  Next: Karthik's go for C2.
+
 - **2026-12-11: P6.3 commit C (`4c4196d`) reviewed: ACCEPTED, one fix needed (C2)**
   (Claude Code).
   - **Diff:** matches amended section C.
