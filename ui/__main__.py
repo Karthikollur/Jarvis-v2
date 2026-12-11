@@ -8,12 +8,12 @@ from ui.client import UiClient
 
 def open_panel(root: tkinter.Misc) -> Panel | None:
     """The panel, or a label and no worker when the ui token cannot be read."""
-    root.title("Jarvis")
-    root.attributes("-topmost", True)
-    root.resizable(False, False)
     try:
         client = UiClient()
     except (RuntimeError, OSError) as error:
+        root.title("Jarvis")
+        root.attributes("-topmost", True)
+        root.resizable(False, False)
         tkinter.Label(root, text=str(error), wraplength=300).pack()
         return None
     return Panel(root, client)

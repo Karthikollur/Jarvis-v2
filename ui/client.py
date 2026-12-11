@@ -93,7 +93,7 @@ def parse_pending(body: bytes | str) -> list[dict] | None:
     """The pending list, or None when any field is outside the bridge shape."""
     try:
         parsed = json.loads(body)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return None
     if not isinstance(parsed, dict) or set(parsed) != {"pending"}:
         return None
@@ -111,7 +111,7 @@ def parse_pending(body: bytes | str) -> list[dict] | None:
 def _detail(raw: bytes) -> str:
     try:
         parsed = json.loads(raw or b"{}")
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return "no answer"
     if isinstance(parsed, dict) and isinstance(parsed.get("detail"), str):
         return parsed["detail"]

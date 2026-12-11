@@ -407,6 +407,41 @@ def test_approve_closed_port_is_no_answer():
     assert client.deny("ab" * 16) == (None, "no answer")
 
 
+def _deep_list() -> bytes:
+    """Nested past the recursion limit. Built as bytes so the test itself does not recurse."""
+    return b"[" * 100_000 + b"0" + b"]" * 100_000
+
+
+def test_deeply_nested_pending_is_bad_answer():
+    with _serve(_deep_list()) as (base, _served):
+        assert UiClient(base, token="0" * 64).pending() == ("bad answer", None)
+
+
+def test_deeply_nested_error_body_is_no_answer():
+    body = _deep_list()
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.send_response(500)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, _format, *_args):
+            return
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        assert UiClient(base, token="0" * 64).approve("ab" * 16) == (500, "no answer")
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
 def test_non_ascii_token_raises_without_a_cause(tmp_path):
     path = tmp_path / "ui.token"
     path.write_bytes(b"\xff" + b"ab" * 31)

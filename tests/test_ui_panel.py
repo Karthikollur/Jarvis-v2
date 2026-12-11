@@ -1,4 +1,4 @@
-"""P6.1 B: the panel, the worker, and window close."""
+"""P6.1 B: the panel and window close. P6.3 C: the approval card."""
 
 import inspect
 import queue
@@ -9,7 +9,10 @@ import tkinter
 import pytest
 
 from ui.app import Panel, poll
+from ui.cards import card_lines
 from ui.__main__ import open_panel
+
+_FORBIDDEN = {"<Return>", "<KP_Enter>", "<space>"}
 
 
 def _exists(window: tkinter.Misc) -> bool:
@@ -46,8 +49,32 @@ def root():
             window.destroy()
 
 
+def _walk(window: tkinter.Misc):
+    yield window
+    for child in window.winfo_children():
+        yield from _walk(child)
+
+
 def _label(window: tkinter.Misc) -> tkinter.Widget:
     return window.winfo_children()[0]
+
+
+def _text(window: tkinter.Misc) -> tkinter.Text:
+    for widget in _walk(window):
+        if isinstance(widget, tkinter.Text):
+            return widget
+    raise AssertionError("no card")
+
+
+def _button(window: tkinter.Misc, label: str) -> tkinter.Button:
+    for widget in _walk(window):
+        if isinstance(widget, tkinter.Button) and widget.cget("text") == label:
+            return widget
+    raise AssertionError(label)
+
+
+def _body(window: tkinter.Misc) -> str:
+    return _text(window).get("1.0", "end-1c")
 
 
 def _pump(window: tkinter.Misc, text: str, seconds: float) -> None:
@@ -59,16 +86,65 @@ def _pump(window: tkinter.Misc, text: str, seconds: float) -> None:
         time.sleep(0.02)
 
 
+def _until(window: tkinter.Misc, ready, seconds: float) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        window.update()
+        if ready():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def _item(**overrides) -> dict:
+    item = {
+        "id": "a" * 32,
+        "task_id": "task",
+        "tool": "delete_file",
+        "args": {"path": "C:\\JarvisSandbox\\old.zip"},
+        "paths": {"path": "C:\\JarvisSandbox\\old.zip"},
+        "reason": "T2",
+        "age": 10,
+        "time_left": 100,
+    }
+    item.update(overrides)
+    return item
+
+
 class _Script:
     def __init__(self, states: list[str]) -> None:
         self._states = list(states)
         self.calls = 0
 
-    def health(self) -> str:
+    def pending(self):
         self.calls += 1
-        if self._states:
-            return self._states.pop(0)
-        return "down"
+        state = self._states.pop(0) if self._states else "down"
+        if state == "ok":
+            return "ok", []
+        return state, None
+
+
+class _Hold:
+    """One card, every poll, until the test changes items."""
+
+    def __init__(self, items: list[dict], approve=None) -> None:
+        self.items = items
+        self.approves: list[str] = []
+        self.threads: list[int] = []
+        self._approve = approve
+
+    def pending(self):
+        return "ok", list(self.items)
+
+    def approve(self, pending_id: str):
+        self.threads.append(threading.get_ident())
+        self.approves.append(pending_id)
+        if self._approve is not None:
+            return self._approve(pending_id)
+        return 200, "done"
+
+    def deny(self, pending_id: str):
+        return 200, "denied"
 
 
 def test_poll_puts_ok_then_down_and_returns_when_stopped():
@@ -77,27 +153,29 @@ def test_poll_puts_ok_then_down_and_returns_when_stopped():
     stop = threading.Event()
 
     class Fake:
-        def health(self) -> str:
+        def pending(self):
             value = answers.pop(0)
             if value == "down":
                 stop.set()
-            return value
+            if value == "ok":
+                return "ok", []
+            return value, None
 
     poll(Fake(), out, stop, every=0.05)
-    assert out.get_nowait() == ("health", "ok")
-    assert out.get_nowait() == ("health", "down")
+    assert out.get_nowait() == ("pending", "ok", [])
+    assert out.get_nowait() == ("pending", "down", None)
     assert out.empty()
 
 
-def test_poll_refused_calls_health_once():
+def test_poll_refused_calls_pending_once():
     calls: list[int] = []
     out: queue.Queue = queue.Queue()
     stop = threading.Event()
 
     class Fake:
-        def health(self) -> str:
+        def pending(self):
             calls.append(1)
-            return "refused"
+            return "refused", None
 
     worker = threading.Thread(target=poll, args=(Fake(), out, stop), kwargs={"every": 0})
     worker.start()
@@ -105,7 +183,7 @@ def test_poll_refused_calls_health_once():
         worker.join(0.5)
         assert not worker.is_alive()
         assert calls == [1]
-        assert out.get_nowait() == ("health", "refused")
+        assert out.get_nowait() == ("pending", "refused", None)
     finally:
         stop.set()
         worker.join(1)
@@ -180,3 +258,270 @@ def test_oserror_at_start_shows_the_message_and_starts_no_worker(root, monkeypat
     root.update()
     assert _label(root)["text"] == "access is denied"
     assert not any(thread.name == "ui-poll" and thread.is_alive() for thread in threading.enumerate())
+    assert root.title() == "Jarvis"
+    assert root.attributes("-topmost")
+    assert root.resizable() == (False, False)
+
+
+def test_pending_item_draws_every_card_line(root):
+    item = _item()
+    Panel(root, _Hold([item]))
+    assert _until(root, lambda: item["tool"] in _body(root), 2)
+    body = _body(root)
+    for label, value in card_lines(item):
+        assert label in body
+        assert value in body
+    card = _text(root)
+    assert card.cget("state") == "disabled"
+    assert card.cget("wrap") == "char"
+    assert int(card.cget("height")) <= 12
+    assert any(isinstance(widget, tkinter.Scrollbar) for widget in _walk(root))
+
+
+def test_approve_disabled_at_half_second_and_enabled_after_700ms(root):
+    item = _item()
+    Panel(root, _Hold([item]))
+    assert _until(root, lambda: item["tool"] in _body(root), 2)
+    shown = time.monotonic()
+    approve = _button(root, "Approve")
+    while time.monotonic() < shown + 0.5:
+        root.update()
+        time.sleep(0.02)
+    assert time.monotonic() < shown + 0.7
+    assert approve.cget("state") == "disabled"
+    assert _until(root, lambda: time.monotonic() >= shown + 0.85, 2)
+    assert approve.cget("state") == "normal"
+
+
+def test_keyboard_cannot_approve_except_ctrl_enter(root):
+    """Called directly. event_generate would need OS focus and is not used."""
+    item = _item()
+    fake = _Hold([item])
+    panel = Panel(root, fake)
+    assert _until(root, lambda: item["tool"] in _body(root), 2)
+    approve = _button(root, "Approve")
+    assert str(approve.cget("takefocus")) == "0"
+    for widget in _walk(root):
+        assert _FORBIDDEN.isdisjoint(widget.bind())
+    # Tk stores the bound <Control-Return> as <Control-Key-Return>.
+    assert "<Control-Key-Return>" in root.bind()
+    for widget in _walk(root):
+        if widget is not root:
+            assert "<Control-Key-Return>" not in widget.bind()
+    shown = time.monotonic()
+    while time.monotonic() < shown + 0.4:
+        root.update()
+        time.sleep(0.02)
+    panel._on_approve()
+    root.update()
+    assert fake.approves == []
+    assert approve.cget("state") == "disabled"
+    assert _button(root, "Deny").cget("state") == "normal"
+    assert _until(root, lambda: time.monotonic() >= shown + 0.85, 2)
+    panel._on_approve()
+    assert _until(root, lambda: fake.approves == [item["id"]], 2)
+    assert fake.threads[0] != threading.get_ident()
+
+
+def test_approve_click_then_ctrl_enter_sends_one(root):
+    item = _item()
+    fake = _Hold([item])
+    panel = Panel(root, fake)
+    assert _until(root, lambda: item["tool"] in _body(root), 2)
+    shown = time.monotonic()
+    approve = _button(root, "Approve")
+    deny = _button(root, "Deny")
+    ready = lambda: approve.cget("state") == "normal" and time.monotonic() >= shown + 0.75
+    assert _until(root, ready, 2)
+    approve.invoke()
+    assert approve.cget("state") == "disabled"
+    assert deny.cget("state") == "disabled"
+    assert _until(root, lambda: fake.approves == [item["id"]], 2)
+    panel._on_approve()
+    root.update()
+    time.sleep(0.15)
+    root.update()
+    assert fake.approves == [item["id"]]
+
+
+def test_panel_does_not_take_focus_when_a_card_is_replaced(root, monkeypatch):
+    def boom(self, *args, **kwargs):
+        raise AssertionError("focus")
+
+    for name in ("focus", "focus_set", "focus_force", "grab_set", "grab_set_global"):
+        monkeypatch.setattr(tkinter.Misc, name, boom)
+    first = _item()
+    second = _item(id="c" * 32, age=1, tool="rename_file")
+
+    class Fake:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def pending(self):
+            self.calls += 1
+            if self.calls < 3:
+                return "ok", [first]
+            return "ok", [second]
+
+    Panel(root, Fake())
+    assert _until(root, lambda: "rename_file" in _body(root), 3)
+
+
+def test_long_path_wraps_inside_the_card(root):
+    prefix = "C:\\JarvisSandbox\\"
+    path = prefix + ("n" * (300 - len(prefix)))
+    assert len(path) == 300 and " " not in path
+    item = _item(args={"path": path}, paths={"path": path})
+    Panel(root, _Hold([item]))
+    assert _until(root, lambda: path in _body(root), 2)
+    card = _text(root)
+    root.update()
+    assert path in card.get("1.0", "end-1c")
+    width = card.winfo_width()
+    assert width > 1
+    index = "1.0"
+    end = card.index("end-1c")
+    lines = 0
+    while True:
+        info = card.dlineinfo(index)
+        assert info is not None
+        lines += 1
+        assert info[2] <= width
+        nxt = card.index(f"{index} + 1 display lines")
+        if card.compare(nxt, ">", end) or card.compare(nxt, "==", index):
+            break
+        index = nxt
+    assert lines > 1
+    assert any(isinstance(widget, tkinter.Scrollbar) for widget in _walk(root))
+
+
+def test_dead_worker_clears_the_card(root):
+    item = _item()
+
+    class Die:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def pending(self):
+            self.calls += 1
+            if self.calls == 1:
+                return "ok", [item]
+            raise RuntimeError("stopped")
+
+    Panel(root, Die())
+    assert _until(root, lambda: item["tool"] in _body(root), 2)
+    assert _until(root, lambda: "poll stopped" in _label(root)["text"], 2)
+    assert _body(root) == ""
+    assert _button(root, "Approve").cget("state") == "disabled"
+
+
+def test_approving_the_first_shows_the_second_disabled(root):
+    first = _item(
+        age=20,
+        paths={"path": "C:\\JarvisSandbox\\first.txt"},
+        args={"path": "C:\\JarvisSandbox\\first.txt"},
+    )
+    second = _item(
+        id="b" * 32,
+        age=5,
+        paths={"path": "C:\\JarvisSandbox\\second.txt"},
+        args={"path": "C:\\JarvisSandbox\\second.txt"},
+    )
+
+    class Queue:
+        def __init__(self) -> None:
+            self.approves: list[str] = []
+            self.gone = False
+
+        def pending(self):
+            if self.gone:
+                return "ok", [second]
+            return "ok", [first, second]
+
+        def approve(self, pending_id: str):
+            self.approves.append(pending_id)
+            self.gone = True
+            return 200, "done"
+
+        def deny(self, pending_id: str):
+            return 200, "denied"
+
+    fake = Queue()
+    Panel(root, fake)
+    assert _until(root, lambda: "first.txt" in _body(root), 2)
+    waiting = [
+        widget.cget("text")
+        for widget in _walk(root)
+        if isinstance(widget, tkinter.Label)
+    ]
+    assert "1 more waiting" in waiting
+    approve = _button(root, "Approve")
+    assert approve.cget("state") == "disabled"
+    assert _until(root, lambda: approve.cget("state") == "normal", 2)
+    approve.invoke()
+    seen: dict[str, str] = {}
+
+    def ready() -> bool:
+        body = _body(root)
+        if "second.txt" in body and "first.txt" not in body:
+            seen["state"] = approve.cget("state")
+            return True
+        return False
+
+    assert _until(root, ready, 3)
+    assert seen["state"] == "disabled"
+    assert fake.approves == [first["id"]]
+
+
+def test_click_whose_client_raises_shows_no_answer(root):
+    item = _item()
+
+    def boom(_pending_id: str):
+        raise RuntimeError("read failed")
+
+    fake = _Hold([item], approve=boom)
+    Panel(root, fake)
+    assert _until(root, lambda: item["tool"] in _body(root), 2)
+    shown = time.monotonic()
+    approve = _button(root, "Approve")
+    ready = lambda: approve.cget("state") == "normal" and time.monotonic() >= shown + 0.75
+    assert _until(root, ready, 2)
+    approve.invoke()
+    assert approve.cget("state") == "disabled"
+    assert _button(root, "Deny").cget("state") == "disabled"
+
+    def result() -> bool:
+        for widget in _walk(root):
+            if isinstance(widget, tkinter.Label) and widget.cget("text") == "delete_file: no answer":
+                return True
+        return False
+
+    assert _until(root, result, 2)
+    assert item["paths"]["path"] in _body(root)
+
+
+def test_bad_answer_clears_the_card(root):
+    item = _item()
+
+    class Then:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def pending(self):
+            self.calls += 1
+            if self.calls == 1:
+                return "ok", [item]
+            return "bad answer", None
+
+    Panel(root, Then())
+    assert _until(root, lambda: item["tool"] in _body(root), 2)
+    assert _until(root, lambda: _label(root)["text"] == "bridge: bad answer", 2)
+    assert _body(root) == ""
+    assert _button(root, "Approve").cget("state") == "disabled"
+
+
+def test_refused_keeps_its_sentence(root):
+    Panel(root, _Script(["refused"]))
+    _pump(root, "bridge: token refused (restart the UI)", 2)
+    assert _label(root)["text"] == "bridge: token refused (restart the UI)"
+    assert _body(root) == ""

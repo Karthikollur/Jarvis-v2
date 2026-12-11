@@ -5,6 +5,19 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit C landed** (Cursor). `ui/app.py`, `ui/__main__.py`,
+  `ui/client.py` (`RecursionError` only), `core/__main__.py` (one string),
+  `tests/test_ui_panel.py`, `tests/test_ui_client.py`. Approve and Ctrl+Enter
+  share one handler. It sends only when the shown card is not decided and
+  `Cards.click` says `send`, then marks that card decided, disables both
+  buttons, and starts the thread. The `after(700)` callback enables Approve
+  when that same card is still shown and not decided. A dead poll is the
+  `("pending", "dead", None)` sentinel from a catch around the whole worker
+  loop. Suite 983 passed, 5 skipped, 1 warning, 623.50 s (`rtk proxy`).
+  Mutants M6, M7 and M8 each killed their named test and were reverted
+  byte-for-byte. `evals/run.py` still says `tab 2`. PLAN.md not ticked. Next:
+  the reviewer's re-run, then Karthik's manual check in section C.
+
 - **2026-12-11: P6.3 commit C pre-edit summary reviewed: accepted with two changes**
   (Claude Code, HEAD `54e371a`). Files, Text card, scrollbar, `takefocus=0`, root-only
   `<Control-Return>`, click thread, clear-on-non-ok, `RecursionError`, `open_panel` nit
@@ -2924,6 +2937,66 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-11 — Agent: Cursor (P6.3 commit C)
+
+`ui/app.py`, `ui/__main__.py`, `ui/client.py`, `core/__main__.py`,
+`tests/test_ui_panel.py`, `tests/test_ui_client.py`. No edits under `safety/`,
+`config/`, `bridge/`, `memory/`, `evals/`, or `docs/PLAN.md`. `ROUTE_ROLES`
+unchanged. `evals/run.py` still prints `tab 2`.
+
+`poll` calls `pending()` every 0.5 s and queues `("pending", state, items)`.
+It returns on `refused` and on `stop`. `Exception` around the whole loop, with
+no retry, queues `("pending", "dead", None)`. The drain treats every state
+other than `ok` as clear-the-card. `dead` shows
+`bridge: poll stopped (restart the UI)`. `refused` keeps
+`bridge: token refused (restart the UI)`. There is no `is_alive()` check.
+
+The card is one disabled `Text`, height 12, width 36, `wrap="char"`, filled
+from `card_lines` as `label: value`. A vertical scrollbar is always packed
+beside it. Under that: `N more waiting`, Deny, Approve (`takefocus=0`), then
+the result line `escape(f"{tool}: {text}")`.
+
+Approve and `<Control-Return>` call `_on_approve`. It returns without changing
+buttons or sending when the card is already decided, or when `Cards.click` is
+anything other than `send`. Otherwise it stores `shown_at` as the decided
+stamp, disables both buttons, and runs `approve` on a daemon thread. Deny uses
+the same stamp, so Ctrl+Enter after Deny cannot approve. The stamp matches
+only while `shown_at` is unchanged, so a new card or a clear starts undecided.
+The click thread catches `Exception` and queues `no answer`. The card stays
+until a later poll drops it.
+
+`after(700)` enables Approve only when `shown_at` is still the stamp it armed
+and the card is not decided. It does not call `can_approve`. Close still only
+destroys the root. The root `<Destroy>` handler still ignores child widgets,
+and it cancels the drain `after` and the 700 ms arm.
+
+`open_panel` sets the title, `-topmost`, and `resizable` only when the token
+cannot be read. `Panel` sets them on the success path. `_say` prints
+`approve or deny in the Jarvis panel`. `parse_pending` and `_detail` catch
+`RecursionError` and return `bad answer` / `no answer`.
+
+Tk reports the root binding as `<Control-Key-Return>` (the sequence passed to
+`bind` is `<Control-Return>`). A 300-character path with no spaces is fully
+present and each display line is within the widget width. On this font the
+wrapped card fits in the 12-line `Text`, so the scrollbar is the always-shown
+marker rather than a thumb that must be short.
+
+Panel file before the mutants: 20 passed, 12.51 s. Mutants on `ui/app.py`,
+each reverted, file byte-for-byte restored after each. A mutant counts as
+killed only because its named test failed.
+
+| Mutant | Named test | Result |
+|---|---|---|
+| M6 Approve with default `takefocus` | `test_keyboard_cannot_approve_except_ctrl_enter` | 1 failed, 19 passed, 12.95 s. `takefocus` was `''` |
+| M7 no `after(700)`, enabled when the card is drawn | `test_approve_disabled_at_half_second_and_enabled_after_700ms` | 3 failed, 17 passed, 13.11 s. At 0.5 s the state was `normal`. Also the early Ctrl+Enter check and the second card |
+| M8 drop the `("pending", "dead", None)` catch | `test_dead_worker_clears_the_card` | 1 failed, 19 passed, 1 warning, 14.93 s. The line never became `poll stopped`. The worker thread raised `RuntimeError` |
+
+Suite after the restores: `rtk proxy uv run python -m pytest` — 983 passed,
+5 skipped, 1 warning, 623.50 s. Was 970 passed, 5 skipped. PLAN.md not ticked.
+
+Next: the reviewer re-runs the suite and M6, M7, M8. Then Karthik's manual
+check, the six steps in `docs/plans/P6.3.md`.
 
 ### 2026-12-11 — Agent: Cursor (P6.3 commit B)
 

@@ -11,7 +11,7 @@ from core.bridge_client import BridgeError
 
 
 def _say(pending_id) -> None:
-    print(f"pending {pending_id}: approve or deny in tab 2")
+    print(f"pending {pending_id}: approve or deny in the Jarvis panel")
 
 
 def _handle(core, text):
