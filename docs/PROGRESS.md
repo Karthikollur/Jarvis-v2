@@ -5,6 +5,21 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit B (`e9a2588`) reviewed: ACCEPTED** (Claude Code).
+  - **Diff:** matches amended section B. `ui/cards.py` has no `tkinter` import.
+    - `escape` covers `Cc`, `Cf`, `Cs`, `Zl` and `Zp`.
+    - Card identity is every field except `age` and `time_left`, frozen recursively, so
+      a stable card keeps its clock and a changed item restarts it.
+    - Oldest first, ties by `id`.
+    - The non-ASCII warning looks at path values only.
+  - **Mutants**, reviewer's runs, restored with `git checkout` after each, tree clean:
+    M3 6 failed, M4 1, M5 1, M5b 1. These match the implementer's.
+  - **Suite**, reviewer's run (`rtk proxy`): 970 passed, 5 skipped, 1 warning,
+    294.88 s.
+
+  Next: Cursor posts the commit C pre-edit summary (panel card, buttons, rule 4, the
+  hardening items, clear-on-non-ok, the `core` string); Karthik's go.
+
 - **2026-12-11: P6.3 commit B landed** (Cursor). `ui/cards.py`, `tests/test_ui_cards.py`.
   Suite 970 passed, 5 skipped, 1 warning, 302.02 s (`rtk proxy`). Mutants M3, M4, M5
   and M5b each killed their named test and were reverted byte-for-byte. No `tkinter`.
