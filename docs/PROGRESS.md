@@ -5,6 +5,31 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit C (`4c4196d`) reviewed: ACCEPTED, one fix needed (C2)**
+  (Claude Code).
+  - **Diff:** matches amended section C.
+    - Approve and Ctrl+Enter share `_on_approve`. The decided stamp is `shown_at`, so
+      a new or changed card starts undecided and Deny also blocks a later Ctrl+Enter.
+    - The `after(700)` callback checks the stamp and the decided state only.
+    - The poll loop is wrapped once in `except Exception` and sends `dead`. A non-`ok`
+      state clears the card and disables both buttons.
+    - The click thread gets `tool` and `id` before it starts and touches no widget.
+    - The result line is escaped.
+    - The no-token path keeps the title, `-topmost` and `resizable`.
+    - `RecursionError` is caught in both places, with tests.
+    - `safety/` and `ROUTE_ROLES` are unchanged.
+  - **Mutants**, reviewer's runs, restored with `git checkout` after each, tree clean:
+    M6 1 failed, M7 1 failed, M8 1 failed. The reviewer's M7 sets Approve to `normal` in
+    `_arm_approve`, so its count differs from the implementer's 3; the named test fails
+    either way.
+  - **Finding (C2, plan amended):** `_draw` deletes and reinserts the card text on every
+    0.5 s poll, which resets the `Text` scroll to the top (checked with a Tk script:
+    `yview` 0.6 -> 0.0). A card taller than 12 lines (a 20-path batch) can then not be
+    read to the end. That breaks rule 35 and manual check 4. Fix: keep `yview` when the
+    same card is redrawn. New test and mutant M9.
+
+  Next: Cursor posts the C2 pre-edit summary; Karthik's go. Then the six manual checks.
+
 - **2026-12-11: P6.3 commit C landed** (Cursor). `ui/app.py`, `ui/__main__.py`,
   `ui/client.py` (`RecursionError` only), `core/__main__.py` (one string),
   `tests/test_ui_panel.py`, `tests/test_ui_client.py`. Approve and Ctrl+Enter
