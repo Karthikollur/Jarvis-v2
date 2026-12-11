@@ -5,6 +5,20 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.1 manual check, partial** (run from a remote shell for Karthik;
+  reviewed by Claude Code, HEAD `85a5497`).
+  - **Step 1: PASS.** The panel showed `bridge: ok` and stayed on top.
+  - **Steps 2 to 4: not yet confirmed.** The windows were started with `Start-Process` from a
+    non-interactive shell, so Ctrl+C never reached the bridge. The bridge was
+    force-stopped instead, and the panel's reading was not recorded.
+  - **Ctrl+C in the panel's own console** ends it with a `KeyboardInterrupt` traceback
+    from `root.mainloop()`. Reviewer's call: acceptable, no change. It is a deliberate
+    interrupt of a dev run. The worker is a daemon thread and nothing is left half-done.
+    Under P8.1 the panel has no console. Karthik may overrule.
+
+  Next: Karthik finishes steps 2 to 4 from terminals he opens himself. Then the reviewer
+  ticks P6.1.
+
 - **2026-12-10: P6.1 commit B (`b18e5a5`) reviewed: ACCEPTED; manual check pending**
   (Claude Code).
   - **Diff:** matches amended section B. `poll` takes no Tk object. `close()` only
