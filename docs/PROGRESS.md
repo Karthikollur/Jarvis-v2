@@ -5,6 +5,29 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 step plan drafted** (Claude Code, HEAD `514bbe8`).
+  `docs/plans/P6.3.md` (DRAFT) has three commits:
+  - **A:** `pending`, `approve` and `deny` in `ui/client.py`, with strict
+    fail-closed parsing;
+  - **B:** `ui/cards.py`: escaping, one card at a time, and the 700 ms clock that
+    survives repeated polls;
+  - **C:** the panel card, the buttons and the dead-worker check.
+
+  Mutants M1 to M8. Decisions for Karthik:
+  - **D1:** a `time_left` field on `/pending`, because expiry counts from the task's
+    start;
+  - **D2:** one card at a time;
+  - **D3:** one 500 ms `/pending` poll replaces `/health`;
+  - **D4:** arguments shown on the card (rule 30 clarified).
+
+  Checked while planning:
+  - Tk binds only `<Key-space>` on buttons, so `takefocus=0` keeps the keyboard off
+    Approve.
+  - `event_generate` key events are dropped without OS focus, so the keyboard tests are
+    static and manual check 3 is the real one.
+
+  Next: Karthik approves P6.3.md and answers D1 to D4.
+
 - **2026-12-11: P6.1 CLOSED and ticked** (Claude Code). The manual check finished
   (2026-12-11 about 20:52 IST, run remotely for Karthik, screenshots in
   `C:\Users\karth\jarvis-check\`):
