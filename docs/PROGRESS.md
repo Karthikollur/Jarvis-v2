@@ -5,6 +5,27 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit A (`7e35152`) reviewed: ACCEPTED** (Claude Code).
+  - **Diff:** matches section A with the finite-number addition. `time_left` uses the
+    existing `now`. `parse_pending` takes exact keys, a 32-hex `id`, typed fields, at
+    most 16 items and unique ids, and fails closed on anything else. `approve` and
+    `deny` check the id before any request. `ROUTE_ROLES` and `safety/` are unchanged.
+  - **Mutants**, reviewer's runs: M1 1 failed, M2 1 failed. An extra one, dropping
+    `math.isfinite`, also failed 1 (the `Infinity` case). After the runs, the restore
+    had written LF over the CRLF working copy. That was content-identical, but
+    `git checkout` was used to restore it byte-for-byte; the tree is clean.
+  - **Suite**, reviewer's run (`rtk proxy`): 944 passed, 5 skipped, 1 warning,
+    298.27 s.
+  - **Two edge cases moved into section C as hardening** (plan amended):
+    - `error.read()` in `_decide`'s `HTTPError` branch is not guarded, so the click
+      thread must catch any exception;
+    - `json.loads` raises `RecursionError` on deep nesting, which `parse_pending` and
+      `_detail` do not catch.
+
+    Neither can come from a correct bridge; both would otherwise kill a thread.
+
+  Next: Cursor posts the commit B pre-edit summary (`ui/cards.py`); Karthik's go.
+
 - **2026-12-11: P6.3 commit A landed** (Cursor). `ui/client.py`, `bridge/app.py`
   (`time_left` only, using the existing `now`), `tests/test_ui_client.py`,
   `tests/test_bridge.py`. Suite 944 passed, 5 skipped, 1 warning, 309.09 s
