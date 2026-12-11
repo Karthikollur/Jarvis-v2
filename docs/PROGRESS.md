@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit B landed** (Cursor). `ui/cards.py`, `tests/test_ui_cards.py`.
+  Suite 970 passed, 5 skipped, 1 warning, 302.02 s (`rtk proxy`). Mutants M3, M4, M5
+  and M5b each killed their named test and were reverted byte-for-byte. No `tkinter`.
+  PLAN.md not ticked. Next: Karthik's go for commit C (the panel).
+
 - **2026-12-11: P6.3 commit B pre-edit summary reviewed: accepted with one addition**
   (Claude Code, HEAD `4fd6943`). The escape table and assumptions 1 to 6 are accepted.
   Assumption 1 shows the resolved path instead of the model's raw argument, which is
@@ -2880,6 +2885,42 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-11 — Agent: Cursor (P6.3 commit B)
+
+`ui/cards.py`, `tests/test_ui_cards.py`. No edits under `ui/client.py`, `ui/app.py`,
+`bridge/`, `safety/`, `config/`, `core/`, `memory/` or `evals/`. No `tkinter` import.
+Stdlib only (`unicodedata`).
+
+`escape` turns `Cc`, `Cf`, `Cs`, `Zl` and `Zp` into `\u` plus four lowercase hex digits,
+or `\U` plus eight when the code point is above U+FFFF. Every other character stays.
+`card_lines` is tool, reason, paths sorted by argument name (one line per batch source,
+list order kept), other arguments sorted by name, then `time left` as `str(int(...))`.
+A non-string argument is `repr()` then escaped. A path value with any character above
+U+007F adds a last line `("warning", "a path has non-ASCII characters")`. A non-ASCII
+argument that is not a path does not. `Cards.update` keeps `shown_at` while the same
+item (every field except `age` and `time_left`) is still in the poll, and refreshes the
+stored item. Otherwise it shows the oldest (`age`, then the smaller `id`) with
+`shown_at` set to `now`. `click` returns `send` only when that id is the shown card,
+the same item is in the latest poll, and `now - shown_at >= 0.7`.
+
+New file, before the mutants: 26 passed, 0.10 s. Mutants on `ui/cards.py`, each
+reverted, file byte-for-byte restored after each. A mutant counts as killed only
+because its named test failed.
+
+| Mutant | Named test | Result |
+|---|---|---|
+| M3 `escape` skips `Cf` | `test_escape_special[U+202E]` | 6 failed, 20 passed, 0.08 s. Also failed U+2066, U+200B, U+E0001, the look-alike folder, and the U+202E file name |
+| M4 `update` resets `shown_at` on every poll | `test_ten_polls_keep_one_shown_at` | 1 failed, 25 passed, 0.06 s. `shown_at` was 10 |
+| M5 `click` ignores the latest poll | `test_click_expired_when_the_poll_drops_the_shown_card` | 1 failed, 25 passed, 0.06 s. Got `send` |
+| M5b drop the warning line | `test_cyrillic_path_warns` | 1 failed, 25 passed, 0.06 s. The last line was `time left` |
+
+Suite after the restores: `rtk proxy uv run python -m pytest` — 970 passed, 5 skipped,
+1 warning, 302.02 s. Was 944 passed, 5 skipped. PLAN.md not ticked.
+
+Next: Karthik's go for commit C (`ui/app.py`, `ui/__main__.py`, `core/__main__.py` one
+string, `tests/test_ui_panel.py`). Section C's hardening (click-thread catch,
+`RecursionError`, any poll state other than `ok` clears the card) is in that commit.
 
 ### 2026-12-11 — Agent: Cursor (P6.3 commit A)
 
