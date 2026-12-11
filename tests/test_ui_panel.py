@@ -525,3 +525,47 @@ def test_refused_keeps_its_sentence(root):
     _pump(root, "bridge: token refused (restart the UI)", 2)
     assert _label(root)["text"] == "bridge: token refused (restart the UI)"
     assert _body(root) == ""
+
+
+def test_same_card_keeps_scroll_and_a_new_card_starts_at_the_top(root):
+    """A 20-path batch stays where it was scrolled. The next card opens at the top."""
+    sources = [f"C:\\JarvisSandbox\\batch-{index:02}.txt" for index in range(20)]
+    item = _item(
+        tool="move_files",
+        args={"sources": sources},
+        paths={"sources": sources},
+        time_left=100,
+    )
+    fake = _Hold([item])
+    Panel(root, fake)
+    assert _until(root, lambda: "time left: 100" in _body(root) and "batch-19.txt" in _body(root), 2)
+    card = _text(root)
+    root.update()
+    card.yview_moveto(1.0)
+    root.update()
+    # Same refresh _draw uses. Without it Tk 8.6 reports a stale fraction.
+    card.count("1.0", "end", "update", "ypixels")
+    saved = card.yview()[0]
+    assert saved > 0
+    item["time_left"] = 50
+    assert _until(root, lambda: "time left: 50" in _body(root), 3)
+    card.count("1.0", "end", "update", "ypixels")
+    assert card.yview()[0] == saved
+    nxt = [f"C:\\JarvisSandbox\\next-{index:02}.txt" for index in range(20)]
+    fake.items = [
+        _item(
+            id="b" * 32,
+            age=1,
+            tool="move_files",
+            args={"sources": nxt},
+            paths={"sources": nxt},
+            time_left=80,
+        )
+    ]
+    assert _until(
+        root,
+        lambda: "next-19.txt" in _body(root) and "batch-19.txt" not in _body(root),
+        3,
+    )
+    card.count("1.0", "end", "update", "ypixels")
+    assert card.yview()[0] == 0

@@ -422,6 +422,8 @@ def test_deeply_nested_error_body_is_no_answer():
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
+            # Unread POST bytes make Windows reset the socket and drop the reply.
+            self.rfile.read(int(self.headers["Content-Length"]))
             self.send_response(500)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()

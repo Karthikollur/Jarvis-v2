@@ -5,6 +5,16 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit C2 landed** (Cursor). `ui/app.py`, `tests/test_ui_panel.py`,
+  `tests/test_ui_client.py` (fake server reads the POST body). A redraw of the same
+  `shown_at` puts the saved `yview` fraction back. A new card, or no card, starts
+  at the top. On Tk 8.6 the fraction is stale until `count -update`, so `_draw`
+  refreshes the pixel map before the read and before `yview_moveto`; without that,
+  the restore lands on an earlier line. The deep-body test was 40 of 40 after the
+  drain. Suite 984 passed, 5 skipped, 1 warning, 319.53 s (`rtk proxy`). Mutant M9
+  dropped `yview_moveto`, killed the named test, and was reverted. PLAN.md not
+  ticked. Next: the reviewer's re-run, then Karthik's manual check in section C2.
+
 - **2026-12-11: P6.3 C2 pre-edit summary reviewed: accepted as written** (Claude Code,
   HEAD `fe65678`). Assumptions 1 to 4 accepted.
   - **1. Same card = same `shown_at`.** Right: a changed item gets a new `shown_at` and
@@ -2981,6 +2991,48 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-11 — Agent: Cursor (P6.3 commit C2)
+
+`ui/app.py`, `tests/test_ui_panel.py`, `tests/test_ui_client.py` (the fake server
+only). No edits under `safety/`, `bridge/`, `config/`, `core/`, `evals/`, or
+`docs/PLAN.md`.
+
+`_draw` stores `_drawn_at`. When the card now shown is that same card (`shown`
+is not `None` and `shown_at` matches), it reads `yview()[0]` before the delete
+and `yview_moveto`s that fraction after the insert. A new `shown_at`, the first
+draw, or an empty card does not restore. Delete already leaves the view at the
+top.
+
+Tk 8.6.15's `yview` fraction is stale until `text count -update -ypixels`.
+Checked on the panel's `Text` (292 by 196, 448 px of text): `yview_moveto(1.0)`
+reported 0.647 with the top line at 17.36, and `yview_moveto` of that 0.647
+after a reinsert of the same text landed at line 14.0 and reported 0.533.
+`count -update` before the read and before the moveto makes the bottom report
+0.7209302325581395 both times, on line 17.36. `_draw` does that refresh.
+The test does it before each read. Lowering `time_left` from 100 to 50 does
+not change the line count, so the fraction matches exactly. The next item is
+another 20-path batch, and its `yview()[0]` is 0.
+
+`test_deeply_nested_error_body_is_no_answer` reads the POST body before it
+replies. `do_POST` reads `int(self.headers["Content-Length"])` bytes from
+`self.rfile`. The plan folded this in after the reviewer's suite hit a Windows
+reset on the unread body. The real bridge already reads request bodies.
+40 of 40 runs gave `(500, "no answer")`.
+
+M9 dropped the line `self._card.yview_moveto(kept)`. The file is CRLF; the
+match was that line plus `\r\n`, and it hit once. `tests/test_ui_panel.py`:
+1 failed, 20 passed, 10.69 s. The named test saw `0.0 == 0.7209302325581395`.
+The line was written back with the same CRLF replace. `git checkout` was not
+used: C2 was still uncommitted, and checkout of HEAD would have removed it.
+`git diff` after the restore is only the C2 additions.
+
+Suite after the restore and the body drain: `rtk proxy uv run python -m pytest`
+— 984 passed, 5 skipped, 1 warning, 319.53 s. Was 983 passed, 5 skipped.
+PLAN.md not ticked.
+
+Next: the reviewer re-runs the suite and M9. Then Karthik's manual check, the
+six steps in `docs/plans/P6.3.md`.
 
 ### 2026-12-11 — Agent: Cursor (P6.3 commit C)
 

@@ -35,6 +35,7 @@ class Panel:
         self._after: str | None = None
         self._arm: str | None = None
         self._decided_at: float | None = None
+        self._drawn_at: float | None = None
         root.title("Jarvis")
         root.attributes("-topmost", True)
         root.resizable(False, False)
@@ -126,6 +127,12 @@ class Panel:
 
     def _draw(self) -> None:
         shown = self._cards.shown
+        same = shown is not None and self._cards.shown_at == self._drawn_at
+        # Tk 8.6's yview fraction is stale until count -update, so a saved
+        # fraction would otherwise land on an earlier line.
+        if same:
+            self._card.count("1.0", "end", "update", "ypixels")
+        kept = self._card.yview()[0] if same else None
         if shown is None:
             body = ""
             self._waiting["text"] = "0 more waiting"
@@ -136,7 +143,11 @@ class Panel:
         self._card.delete("1.0", "end")
         if body:
             self._card.insert("1.0", body)
+        if kept is not None:
+            self._card.count("1.0", "end", "update", "ypixels")
+            self._card.yview_moveto(kept)
         self._card.configure(state="disabled")
+        self._drawn_at = self._cards.shown_at
 
     def _arm_approve(self) -> None:
         """Enable Approve later if this same card is still shown and not decided.
