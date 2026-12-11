@@ -505,6 +505,7 @@ def create_app(
                     },
                     "reason": p.reason,
                     "age": now - p.created,
+                    "time_left": max(0, MAX_SECONDS - (now - tasks[p.task_id].started)),
                 }
                 for p in queue.list()
             ]

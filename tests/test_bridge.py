@@ -605,6 +605,26 @@ def test_denied_action_never_runs(sandbox):
     assert outcome(client, pending_id).json() == {"status": "denied"}
 
 
+def test_pending_time_left_counts_from_the_task_start(sandbox, clock):
+    """time_left is the task budget, not the age of the queued action."""
+    client, root, outside = sandbox
+    task = new_task(client)  # started at 0
+    clock.now = 10
+    victim = root / "victim.txt"
+    victim.write_text("keep")
+    queued = call(client, task, "delete_file", path=str(victim))
+    assert queued.status_code == 202
+    clock.now = 40
+    item = client.get("/pending", headers=ui_headers(root)).json()["pending"][0]
+    assert item["age"] == 30
+    assert item["time_left"] == MAX_SECONDS - 40
+    clock.now = MAX_SECONDS
+    still = client.get("/pending", headers=ui_headers(root)).json()["pending"][0]
+    assert still["time_left"] == 0
+    clock.now = MAX_SECONDS + 1
+    assert client.get("/pending", headers=ui_headers(root)).json()["pending"] == []
+
+
 def test_tainted_t1_waits_for_approval(sandbox):
     client, root, outside = sandbox
     (root / "a.txt").write_text("text")

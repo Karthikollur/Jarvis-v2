@@ -5,6 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit A landed** (Cursor). `ui/client.py`, `bridge/app.py`
+  (`time_left` only, using the existing `now`), `tests/test_ui_client.py`,
+  `tests/test_bridge.py`. Suite 944 passed, 5 skipped, 1 warning, 309.09 s
+  (`rtk proxy`). Mutants M1 and M2 each killed their named test and were reverted
+  byte-for-byte. `ROUTE_ROLES` and `safety/` unchanged. PLAN.md not ticked. Next:
+  Karthik's go for commit B (card model, `ui/cards.py`).
+
 - **2026-12-11: P6.3 commit A pre-edit summary reviewed: accepted with one addition**
   (Claude Code, HEAD `9056945`). Verify all true; suite 928 passed, 5 skipped (via
   `rtk proxy`). Assumptions 1 to 6 accepted. Assumption 1 checked: `evict()` skips a task
@@ -2839,6 +2846,50 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-11 — Agent: Cursor (P6.3 commit A)
+
+`ui/client.py`, `bridge/app.py` (one field), `tests/test_ui_client.py`,
+`tests/test_bridge.py`. No edits under `safety/`, `config/`, `core/`, `memory/` or
+`evals/`. `ROUTE_ROLES` unchanged. Stdlib only (`json`, `math`). `ui/` does not call
+`load_token`. The real-bridge test does, the same way `tests/test_bridge.py` does.
+
+`parse_pending` returns the list only when the body is `{"pending": [...]}` and every
+item's keys are exactly `id`, `task_id`, `tool`, `args`, `paths`, `reason`, `age`,
+`time_left`. At most 16 items, unique ids. `age` and `time_left` are finite
+non-negative `int` or `float`, not `bool` (`math.isfinite`, because `json.loads`
+accepts `Infinity` and `Infinity >= 0`). `pending()` returns that list only with
+`ok`. 401/403 is `refused`, any other HTTP status is `error <status>`, and `OSError`
+or `http.client.HTTPException` is `down`. A bad HTTP 200 is `bad answer` and no list.
+`approve` and `deny` raise `ValueError("invalid pending id")` before any request when
+the id is not `[0-9a-f]{32}`. HTTP 200 is `(200, "done")` or `(200, "denied")`. Any
+other status returns the bridge's string `detail`, or `"no answer"`. Transport errors
+are `(None, "no answer")`. Timeout is 2 s for `pending` and 10 s for approve/deny.
+
+`/pending` items gain `time_left`: `max(0, MAX_SECONDS - (now - task.started))`, using
+the `now` already taken for `age`. The fake-clock test queues 10 s after the task
+starts, then reads at 40 s: age 30, time_left 80. At 120 s time_left is 0 and the
+item is still listed. At 121 s it is gone.
+
+The real-bridge test queues `delete_file` with the core token. `deny` leaves the file.
+A second action's `approve` moves it to `storage/quarantine/<id>/item`. Approving that
+id again returns `(404, "Unknown pending action")`.
+
+Focused run before the mutants: 31 passed, 1 skipped, 17.76 s (`tests/test_ui_client.py`
+plus `test_pending_time_left_counts_from_the_task_start`). Mutants on `ui/client.py`,
+each reverted, file byte-for-byte restored after each. A mutant counts as killed only
+because its named test failed.
+
+| Mutant | Named test | Result |
+|---|---|---|
+| M1 `parse_pending` skips the `reason` check | `test_bad_pending_answer[reason T3]` | 1 failed, 29 passed, 1 skipped, 15.95 s. The T3 item came back as `ok` |
+| M2 `approve` sends an id that fails the pattern | `test_approve_rejects_a_bad_id_before_any_request` | 1 failed, 29 passed, 1 skipped, 16.71 s. `ValueError` was not raised |
+
+Suite after the restores: `rtk proxy uv run python -m pytest` — 944 passed, 5 skipped,
+1 warning, 309.09 s. Was 928 passed, 5 skipped. The plain `uv run python -m pytest`
+is still rewritten by `rtk` to the blocked `.venv\Scripts\pytest.exe`. PLAN.md not ticked.
+
+Next: Karthik's go for commit B (`ui/cards.py`, `tests/test_ui_cards.py`).
 
 ### 2026-12-10 — Agent: Cursor (P6.1 commit B)
 
