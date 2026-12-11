@@ -16,6 +16,14 @@ Newest session entry goes at the top of the Session log.
 
   Next: Karthik's go for C2.
 
+- **2026-12-12: suite at `4c4196d` (reviewer's run, `rtk proxy`): 1 failed, 982 passed,
+  5 skipped, 1 warning, 358.53 s.** The failure is
+  `test_deeply_nested_error_body_is_no_answer`, a flaky test: its fake server does not
+  read the POST body, so Windows resets the connection. Reproduced (24 of 40 runs
+  wrong); draining the body fixes it (40 of 40). Product code is not at fault. The
+  `error.read()` raise was already known from the commit A review and is caught by the
+  click thread. Fix added to C2 in the plan. Commit C stays accepted.
+
 - **2026-12-11: P6.3 commit C (`4c4196d`) reviewed: ACCEPTED, one fix needed (C2)**
   (Claude Code).
   - **Diff:** matches amended section C.
