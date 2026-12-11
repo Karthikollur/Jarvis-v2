@@ -5,6 +5,19 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit B pre-edit summary reviewed: accepted with one addition**
+  (Claude Code, HEAD `4fd6943`). The escape table and assumptions 1 to 6 are accepted.
+  Assumption 1 shows the resolved path instead of the model's raw argument, which is
+  right. Assumption 6's M5 test, which clears the stored poll with the card still
+  shown, is accepted: the poll check in `click` is defence in depth.
+  - **Addition (B):** a non-ASCII path adds a `warning` line, because `escape` cannot
+    see homoglyphs (P8.4 "look-alike folders"). It is a warning, not a refusal. New
+    test and mutant M5b.
+  - **Accepted, no change:** a literal `\u202e` typed into a name looks like an escape.
+  - **Added to C:** any poll state other than `ok` clears the card.
+
+  Next: Karthik's go for commit B.
+
 - **2026-12-11: P6.3 commit A (`7e35152`) reviewed: ACCEPTED** (Claude Code).
   - **Diff:** matches section A with the finite-number addition. `time_left` uses the
     existing `now`. `parse_pending` takes exact keys, a 32-hex `id`, typed fields, at
