@@ -5,6 +5,25 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.1 CLOSED and ticked** (Claude Code). The manual check finished
+  (2026-12-11 about 20:52 IST, run remotely for Karthik, screenshots in
+  `C:\Users\karth\jarvis-check\`):
+  - **Step 3: PASS.** With the bridge stopped, the panel showed `bridge: down` and stayed
+    on top. Restarted, it showed `bridge: ok`.
+  - **Step 2: PASS by proxy.** `GetForegroundWindow` was unchanged across the down-to-ok
+    update.
+  - **Step 4: PASS.** Closing the window (`CloseMainWindow`, the same as X) ended both
+    processes in 0.20 s; none left.
+
+  Two gaps, accepted:
+  - **Stop-Process, not Ctrl+C.** The panel sees the same thing either way (connection
+    refused).
+  - **Foreground handle, not keystrokes.** Keystrokes go to the foreground window, so
+    this is the same fact measured one step earlier.
+
+  The real typing test belongs where it matters: P6 manual check 2, "type in another
+  window while a card appears", at P6.3. Next: the P6.3 step plan (cards).
+
 - **2026-12-11: P6.1 manual check, partial** (run from a remote shell for Karthik;
   reviewed by Claude Code, HEAD `85a5497`).
   - **Step 1: PASS.** The panel showed `bridge: ok` and stayed on top.
