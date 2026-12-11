@@ -5,6 +5,9 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 plan APPROVED** (Karthik: "Approve as recommended"). Next: Cursor
+  runs the verify list in `docs/plans/P6.3.md` and posts the commit A pre-edit summary.
+
 - **2026-12-11: P6.3 step plan drafted** (Claude Code, HEAD `514bbe8`).
   `docs/plans/P6.3.md` (DRAFT) has three commits:
   - **A:** `pending`, `approve` and `deny` in `ui/client.py`, with strict
@@ -2134,6 +2137,11 @@ Newest session entry goes at the top of the Session log.
 
 Format: `YYYY-MM-DD — decision — reason — who`
 
+- 2026-12-11 — P6.3: `/pending` items gain `time_left` (D1 (a)); one card at a time,
+  oldest first (D2 (a)); one 500 ms `/pending` poll replaces the `/health` poll (D3); every
+  argument shown on the card, escaped (D4, P6 rule 30 clarified) — expiry counts from the
+  task's start; one card keeps the window small and a double-click from approving the next
+  card; one request per tick; arguments are the action itself — Karthik.
 - 2026-12-10 — P6 UI stack: Python `tkinter` replaces Tauri 2 + React (P6 D1 (c1)) —
   Smart App Control refuses cargo's build-script helpers (P6.0), so no Tauri build can
   run here. tkinter is stdlib, PSF-signed, checked to run, and gives the approval path
