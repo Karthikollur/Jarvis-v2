@@ -5,6 +5,19 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-11: P6.3 commit A pre-edit summary reviewed: accepted with one addition**
+  (Claude Code, HEAD `9056945`). Verify all true; suite 928 passed, 5 skipped (via
+  `rtk proxy`). Assumptions 1 to 6 accepted. Assumption 1 checked: `evict()` skips a task
+  that still has a queued action. Assumption 3's exact key set is accepted: a bridge field
+  the UI does not know shows `bad answer`, which is visible and fails closed.
+  - **Addition:** `json.loads` accepts `NaN` and `Infinity` (checked), and `Infinity`
+    passes `>= 0`. `age` and `time_left` must also pass `math.isfinite`. Add the
+    `Infinity` case to the bad-answer list.
+  - **Nit:** in `list_pending`, use the existing `now` rather than a second `clock()`
+    call.
+
+  Next: Karthik's go for commit A.
+
 - **2026-12-11: P6.3 plan APPROVED** (Karthik: "Approve as recommended"). Next: Cursor
   runs the verify list in `docs/plans/P6.3.md` and posts the commit A pre-edit summary.
 
