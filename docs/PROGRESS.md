@@ -5,6 +5,15 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-19: P6 plan section D (P6.2) amended: Ollama errors and timeout** (Claude
+  Code, HEAD `8bedafd`, Karthik: "Add to P6.2 plan"). From a review of the Freefall repo
+  (README only, not installed). Checked by running `OllamaEngine.generate` against a dead
+  port: it raises `EngineConnectionError` (not `OSError`, cause `ConnectError`), which
+  `core/__main__.py` does not catch, and the engine timeout is 1800 s. Section D now asks
+  for one error line per cause, a measured timeout constant in `core/agent.py`, tests,
+  one mutant and a manual retry check. Docs only; suite not run. Next is unchanged: the
+  reviewer's re-run of P6.3 C2, then Karthik's manual check in section C2.
+
 - **2026-12-11: P6.3 commit C2 landed** (Cursor). `ui/app.py`, `tests/test_ui_panel.py`,
   `tests/test_ui_client.py` (fake server reads the POST body). A redraw of the same
   `shown_at` puts the saved `yview` fraction back. A new card, or no card, starts
