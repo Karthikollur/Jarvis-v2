@@ -5,6 +5,28 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-19: P6.3 commit C2 (`8bedafd`) reviewed: ACCEPTED, one test gap (C3)**
+  (Claude Code).
+  - **Diff:** matches section C2. `_draw` keeps `yview()[0]` when `shown_at` equals the
+    last drawn one; a new card or no card starts at the top (`Cards` sets `shown_at` to
+    `None` with no card and keeps it for the same card). The two `count -update` calls
+    are beyond "no other change" but are part of the restore: accepted, and shown to be
+    needed (below). Flaky test fix as planned.
+  - **Suite** (reviewer, `rtk proxy`, HEAD `02be479` = C2 code plus a docs commit):
+    984 passed, 5 skipped, 1 warning, 313.34 s. Matches the implementer.
+  - **Deep-body test:** 40 of 40 passed in one process.
+  - **Mutants** on the C2 test, restored with `git checkout`, tree clean: M9 (drop
+    `yview_moveto`) failed; reviewer extras M9c (always restore) failed and M9d (drop the
+    `count` before `yview_moveto`) failed. **M9b (drop the `count` before the read)
+    survived**: the test refreshes the pixel map itself before reading `saved`.
+  - **Finding (C3, plan amended):** a reviewer probe (scrolled to the bottom, no refresh by
+    the test, three same-card redraws) stays at `(0.72, 1.0)`; with M9b it creeps up to
+    `(0.65, 0.93)`, with M9d to `(0.44, 0.72)`. The line is right but unprotected. C3 adds
+    that test, test only. It changes no product code, so the manual check does not wait.
+
+  PLAN.md not ticked. Next: Karthik's six manual checks in P6.3; Cursor posts the C3
+  pre-edit summary; Karthik's go.
+
 - **2026-12-19: P6 plan section D (P6.2) amended: Ollama errors and timeout** (Claude
   Code, HEAD `8bedafd`, Karthik: "Add to P6.2 plan"). From a review of the Freefall repo
   (README only, not installed). Checked by running `OllamaEngine.generate` against a dead
