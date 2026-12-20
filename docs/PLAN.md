@@ -209,7 +209,7 @@ Before starting: restore point created; P2 reviewed; P2.8 done and reviewed by K
       Plan (approved 2026-11-18): `docs/plans/P3.7.md`.
 - [ ] P3.8 Device tools, T1, one fixed-choice argument each: `volume`, `media`,
       `brightness`, `lock_screen`; exact router phrases for them. Runs after P6 closes and
-      before P5 resumes (Karthik, 2026-12-20). Plan (DRAFT): `docs/plans/P3.8.md`.
+      before P5 resumes (Karthik, 2026-12-20). Plan (approved 2026-12-20): `docs/plans/P3.8.md`.
 
 **Done when:** "Open VS Code on my sandbox project and sort the test downloads folder by file
 type" completes, every step appears in the audit log, and undo restores the folder.

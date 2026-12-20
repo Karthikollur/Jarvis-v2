@@ -5,6 +5,11 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-20: P3.8 plan APPROVED** (Karthik: "Approve the plan"). `docs/plans/P3.8.md`
+  status and the PLAN.md line updated. Cursor starts with the plan's "Verify before
+  executing" list and a pre-edit summary for section A, but only after P6 closes.
+  Next is unchanged: Karthik's six P6.3 manual checks; Cursor's C3 pre-edit summary.
+
 - **2026-12-20: P3.8 design approved; plan `docs/plans/P3.8.md` written as DRAFT**
   (Claude Code, Karthik: "Approve as P3.8"). Three commits: A `volume` and `media`,
   B `brightness` and `lock_screen`, C router phrases; then the phase gate and a manual
@@ -2406,7 +2411,7 @@ Format: `YYYY-MM-DD — decision — reason — who`
   tools with one fixed-choice argument each, done after P6 closes and before P5 resumes
   (Open questions, 2026-12-20, option (a)) — small, reversible, most useful by voice;
   fixed choices reuse the existing allowlist check, so `safety/` gains table entries and
-  three fixed lists only. Plan `docs/plans/P3.8.md` still needs approval — Karthik.
+  three fixed lists only. Plan `docs/plans/P3.8.md` approved the same day — Karthik.
 - 2026-12-11 — P6.3: `/pending` items gain `time_left` (D1 (a)); one card at a time,
   oldest first (D2 (a)); one 500 ms `/pending` poll replaces the `/health` poll (D3); every
   argument shown on the card, escaped (D4, P6 rule 30 clarified) — expiry counts from the
