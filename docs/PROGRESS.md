@@ -5,6 +5,25 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-20: untracked `p3/jarvis_text.py` reviewed; four-tool proposal written**
+  (Claude Code, HEAD `e38802d`, Karthik: "Review it", then "Write the proposal").
+  A standalone stdlib text loop dated 2026-12-13 that calls Ollama and runs its own
+  tools: no bridge, no policy engine, no taint, no audit. It repeats P3 (`open_app`,
+  `system_stats`, `get_time`) and adds volume, media keys, brightness, lock screen,
+  Windows Search and an `open_file`.
+  - **Safety:** `open_file` uses `os.startfile`, so an indexed `.exe`, `.bat` or `.lnk`
+    runs with no prompt. `find_files` hands file names to the model untainted (the P8.4
+    file-name vector). `close_app` is `taskkill /F`.
+  - **Bugs**, checked in scratch with Ollama stubbed and `--dry`, nothing run: after a
+    failed second model call the history keeps an assistant tool call with no result
+    (`messages.pop()` drops the tool message, not the user turn); one reply with 12 tool
+    calls runs all 12 under `MAX_STEPS = 5`; `→` crashes the tool loop when stdout is
+    piped (cp1252).
+
+  Not committed; Karthik decides whether the file stays. The parts worth keeping are
+  proposed as bridge tools under Open questions. Docs only; suite not run. Next is
+  unchanged: Karthik's six P6.3 manual checks; Cursor's C3 pre-edit summary.
+
 - **2026-12-19: P6.3 commit C2 (`8bedafd`) reviewed: ACCEPTED, one test gap (C3)**
   (Claude Code).
   - **Diff:** matches section C2. `_draw` keeps `yview()[0]` when `shown_at` equals the
@@ -2012,6 +2031,49 @@ Newest session entry goes at the top of the Session log.
   `$env:OPENJARVIS_HOME = "$PWD\.openjarvis"; $env:OPENJARVIS_CONFIG = "$PWD\core\config.toml"; uv run python -m openjarvis.cli ask --no-stream "hi"`
 
 ## Open questions for Karthik
+
+- **2026-12-20: volume, media, brightness and lock as bridge tools** (Claude Code). From
+  the `p3/jarvis_text.py` review (Current state). Not in PLAN.md; no phase or plan change
+  made.
+  - **Four T1 tools, one fixed-choice argument each, no amounts from the model:**
+    `volume(action: up | down | mute)`, `media(action: play_pause | next | previous)`,
+    `brightness(action: up | down)`, `lock_screen()`. T1 is local and reversible. The
+    bridge owns the step sizes: volume 10 % (5 presses of the about 2 % key), brightness
+    10 % with a floor of 10 % so the screen never goes dark. Both are constants to tune.
+    `mute` toggles: the media key cannot read the current state without Core Audio COM,
+    so the result says "mute toggled", not "muted".
+  - **Why four and why no numbers:** one tool per action would add nine entries to the
+    table a 4B model picks from. "Set brightness to 40" stays out: an integer argument
+    needs a new argument kind in `safety/policy.py`. Action names fit the existing
+    `choices` check; the only engine change is that `Policy.allowed` gets three fixed
+    lists from code, next to `apps` and `scripts` from config. Tests: an action not on
+    the list is denied, an extra argument is denied.
+  - **Lock at T1, not T2:** T2 needs a panel click, so "lock my screen" by voice could
+    never work (voice cannot approve T2, P5.5). Karthik's PIN undoes a lock. On a tainted
+    task T1 already needs confirmation, and `MAX_CALLS` caps repeats.
+  - **Worst case under injection:** volume up by at most 80 % in one task (8 calls), a
+    dim screen, a locked screen, a skipped track. All reversible; none reads or writes a
+    file. `taints=False`: the results are fixed strings.
+  - **How:** stdlib only, no new dependency. `ctypes` key events for the volume and media
+    virtual keys (0xAD to 0xAF, 0xB0, 0xB1, 0xB3), `user32.LockWorkStation`, and one
+    fixed PowerShell WMI script for brightness whose only input is an integer the bridge
+    validated. Built-in screen only; an external monitor returns an error. Exact phrases
+    ("volume up", "mute", "pause", "next song", "lock the screen") go in `core/router.py`,
+    so the common ones skip the model, which matters for voice in P5.
+  - **Cost:** `core/specs.py`; bridge handlers with the key press, the lock and the
+    PowerShell call stubbed in tests (the suite must never press a real key); policy
+    entries with refused cases; router tests; new cases in `evals/commands.yaml`, whose
+    counts PLAN.md fixes, so that is a plan change too; and a P8.3 gate run to show the
+    bigger tool table costs no accuracy on the existing 44 commands. Manual check:
+    Karthik says each command and sees or hears the result.
+  - **Not proposed** from that script: Windows Search (searches the whole index, outside
+    the allowed roots), `open_file` through the default handler (runs programs),
+    `close_app` with `taskkill /F` (loses unsaved work).
+
+  Where: (a) a new P3.8 after P6 closes and before P5 resumes, plan in
+  `docs/plans/P3.8.md`; (b) PLAN §6 "Later, not v1". Recommended: (a). The tools are
+  small, reversible and most useful by voice, so they should exist before P5. Needs
+  Karthik's OK on the design and the placement, then an approved plan before code.
 
 - **2026-12-10: P6 D1, the UI stack now that Tauri cannot build** (Claude Code).
   ANSWERED 2026-12-10: (c1) tkinter (Decisions). P6.0
