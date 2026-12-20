@@ -5,6 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-20: P3.8 design approved; plan `docs/plans/P3.8.md` written as DRAFT**
+  (Claude Code, Karthik: "Approve as P3.8"). Three commits: A `volume` and `media`,
+  B `brightness` and `lock_screen`, C router phrases; then the phase gate and a manual
+  check. P3.8 added to PLAN.md, unticked. It starts only after P6 closes and Karthik
+  approves the plan. Docs only; suite not run. Next is unchanged: Karthik's six P6.3
+  manual checks; Cursor's C3 pre-edit summary.
+
 - **2026-12-20: untracked `p3/jarvis_text.py` reviewed; four-tool proposal written**
   (Claude Code, HEAD `e38802d`, Karthik: "Review it", then "Write the proposal").
   A standalone stdlib text loop dated 2026-12-13 that calls Ollama and runs its own
@@ -2032,9 +2039,9 @@ Newest session entry goes at the top of the Session log.
 
 ## Open questions for Karthik
 
-- **2026-12-20: volume, media, brightness and lock as bridge tools** (Claude Code). From
-  the `p3/jarvis_text.py` review (Current state). Not in PLAN.md; no phase or plan change
-  made.
+- **2026-12-20: volume, media, brightness and lock as bridge tools** (Claude Code).
+  ANSWERED 2026-12-20: (a), as P3.8 (Decisions). From the `p3/jarvis_text.py` review
+  (Current state).
   - **Four T1 tools, one fixed-choice argument each, no amounts from the model:**
     `volume(action: up | down | mute)`, `media(action: play_pause | next | previous)`,
     `brightness(action: up | down)`, `lock_screen()`. T1 is local and reversible. The
@@ -2395,6 +2402,11 @@ Newest session entry goes at the top of the Session log.
 
 Format: `YYYY-MM-DD — decision — reason — who`
 
+- 2026-12-20 — P3.8 added: `volume`, `media`, `brightness`, `lock_screen` as T1 bridge
+  tools with one fixed-choice argument each, done after P6 closes and before P5 resumes
+  (Open questions, 2026-12-20, option (a)) — small, reversible, most useful by voice;
+  fixed choices reuse the existing allowlist check, so `safety/` gains table entries and
+  three fixed lists only. Plan `docs/plans/P3.8.md` still needs approval — Karthik.
 - 2026-12-11 — P6.3: `/pending` items gain `time_left` (D1 (a)); one card at a time,
   oldest first (D2 (a)); one 500 ms `/pending` poll replaces the `/health` poll (D3); every
   argument shown on the card, escaped (D4, P6 rule 30 clarified) — expiry counts from the
