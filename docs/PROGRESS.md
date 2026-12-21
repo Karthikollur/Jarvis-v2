@@ -5,6 +5,23 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 step plan `docs/plans/P6.2.md` written as DRAFT** (Claude Code, HEAD
+  `57db104`, Karthik: "Write P6.2 plan", then "P6.2 first"). Correction to the P6.3 close
+  entry: the approved P6 order put P6.5 before P6.2; Karthik moved P6.2 first (Decisions).
+  Five commits: A core reads the request on stdin, prints UTF-8 line-buffered, catches
+  `EngineConnectionError` with one line, passes an Ollama timeout; B spelled-out outcomes
+  in `core/tools.py`; C `/events` with a 200-entry ring in `AuditLog` (touches
+  `safety/audit.py`: a read-only `since()`, nothing written changes); D `ui/child.py`,
+  the child started suspended, put in a kill-on-close Job Object, then resumed; E the
+  panel's request box, answer area and steps. Decisions D1 (timeout, recommended 120 s =
+  `MAX_SECONDS`), D2 (steps since Ask), D3 (ring in `AuditLog`), D4 (outcome wording).
+  **Measured for D1** (Ollama, `qwen3.5:4b`, 100 % GPU): cold load 7.1 / 8.0 / 7.9 s
+  (`load_duration` after `ollama stop`), decoding 45 to 48 tokens/s, so a 1024-token reply
+  (OpenJarvis default; `core/config.toml` sets none) is about 23 s; slowest warm eval
+  request 11.2 s (P8.3 gate). `docs/plans/P6.md` history and order line updated, and its
+  section D wording fixed (the CLI line now shows the sentence; no CLI code change). Docs
+  only; suite not run. Next: Karthik reviews `docs/plans/P6.2.md` and answers D1 to D4.
+
 - **2026-12-21: P6.2 plan section D gains "outcomes that did not run"** (Claude Code,
   HEAD `352e607`, Karthik: "Fold into P6.2"). `docs/plans/P6.md` section D: the tool
   result for `denied`, `expired`, `cancelled`, `failed` and `timed out` becomes one
@@ -2497,6 +2514,11 @@ Newest session entry goes at the top of the Session log.
 ## Decisions
 
 Format: `YYYY-MM-DD — decision — reason — who`
+
+- 2026-12-21 — P6 section order becomes A, B, D, C, E: P6.2 (live steps, request box)
+  before P6.5 (Stop) — P6.5's tests stop a running request child and need Resume before
+  a new request, and both the child and the request box are built in P6.2 — Karthik
+  ("P6.2 first").
 
 - 2026-12-21 — The fix for the model reporting a T2 action that did not run (spell out
   `denied`, `expired`, `cancelled`, `failed` in the tool result) goes into P6.2, plan
