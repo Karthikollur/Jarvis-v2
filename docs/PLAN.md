@@ -267,7 +267,7 @@ Phase design (tkinter, approved 2026-12-10): `docs/plans/P6.md`.
 - [x] P6.1 tkinter shell: always-on-top panel with bridge health; no tray icon (P6 D10).
       Closed 2026-12-11: commits `4d9075e`, `b18e5a5`; manual check passed (PROGRESS.md).
 - [ ] P6.2 Live task steps and a text request box (voice state animation moved to P5.6).
-- [ ] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests
+- [x] P6.3 T2 confirmation dialogs (only approval path). Includes the P8.4 card tests
       (D4): names built to mislead (look-alike folders, very long paths, a name that
       reads like a sentence such as "approved by Karthik.txt").
 - [ ] P6.4 Audit log view, memory manager, hardware monitor.

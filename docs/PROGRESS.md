@@ -5,6 +5,25 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.3 commit C3 (`2a1b171`) reviewed: ACCEPTED. P6.3 ticked** (Claude
+  Code). P6.3's "Done when" is met: A, B, C, C2 and C3 committed and reviewed, mutants
+  recorded, reviewer re-runs match, manual check passed (2026-12-21).
+  - **Diff:** `tests/test_ui_panel.py` only, +24, as in the accepted pre-edit summary.
+    `ui/` untouched. The `lambda left=time_left` default binds each step's value, so
+    every wait checks its own `time left:` line.
+  - **Suite** (reviewer, `rtk proxy`, HEAD `2a1b171`): 985 passed, 5 skipped, 1 warning,
+    342.76 s. Matches the implementer (985 / 5 / 1).
+  - **Mutants** (reviewer, applied by script, restored with `git checkout -- ui/app.py`,
+    tree clean after; a kill is the scroll assert failing, exit 1): M9b on the new test
+    failed at `assert seen[1] == 1.0`, `(0.6468…, 0.9258…)`; M9d failed there,
+    `(0.4389…, 0.7180…)`; M9 on the C2 test failed `0.0 == 0.7209…`. Reviewer extra: M9
+    on the new test also fails, `(0.0, 0.2790…)`. All match the implementer's numbers.
+    One label slip in the implementer's report: its M9 tuple `(0.0, 0.2790…)` is from the
+    new test, not a second C2 run (the C2 test's assert prints a single value).
+
+  Next in P6: P6.2 (plan section D, already amended 2026-12-19). Open for Karthik: where
+  the 2026-12-21 "model reports a delete that never ran" fix goes; whether `p3/` stays.
+
 - **2026-12-21: P6.3 commit C3 landed** (Cursor). `tests/test_ui_panel.py` only.
   `test_three_redraws_keep_the_bottom_without_a_test_count` scrolls a 20-path batch
   to the bottom, then waits through `time_left` 75, 50, and 25 with no `count` from
