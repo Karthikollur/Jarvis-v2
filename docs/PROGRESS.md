@@ -5,6 +5,22 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.3 C3 pre-edit summary reviewed: accepted with one addition** (Claude
+  Code, HEAD `367f116`). Test `test_three_redraws_keep_the_bottom_without_a_test_count`
+  at the end of `tests/test_ui_panel.py`, reusing `root`, `_item`, `_Hold`, `_until`,
+  `_text` and `_body`; the C2 batch card; `time_left` 100 → 75 → 50 → 25; one `count`
+  after the third wait, then `yview()[1] == 1.0`. Checked against the tree: the `count`
+  calls in `_draw` are `ui/app.py` lines 134 and 147, `yview_moveto` is 148;
+  `Cards._identity` drops `time_left` (`ui/cards.py:32`), so `shown_at` holds and `_draw`
+  takes the same-card branch; `_until` only calls `update()` and sleeps; the C2 test's
+  own `count` calls are lines 547 and 552, the reason M9b survives it. The `root.update()`
+  before `yview_moveto(1.0)` is the C2 geometry flush, not a pixel refresh: fine. Not
+  treating the 2026-12-11 "Verify before executing" list as a C3 gate: agreed, it predates
+  this tree. **Addition:** a kill is the final `yview()[1] == 1.0` assert failing (pytest
+  exit 1), not an earlier `assert _until(...)` timing out or an error. For each mutant,
+  report the failing line and the `yview()` value. Next: Karthik's go; Cursor commits C3;
+  reviewer re-runs the suite and M9, M9b, M9d, then ticks P6.3.
+
 - **2026-12-21: P6.3 manual check PASSED, all six** (Karthik ran it; Claude Code recorded
   it, HEAD `ba4020a`). Details under the manual check in `docs/plans/P6.3.md`. Check 4 had
   no overflow, so the scroll restore was not exercised by hand; the C2 test and C3 cover
