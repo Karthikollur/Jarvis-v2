@@ -15,7 +15,9 @@ from openjarvis.engine.ollama import OllamaEngine
 from core.bridge_client import BridgeClient
 from core.router import route
 from core.tools import BridgeTool, bridge_tools
-from safety.policy import MAX_CALLS, TOOLS
+from safety.policy import MAX_CALLS, MAX_SECONDS, TOOLS
+
+OLLAMA_TIMEOUT = MAX_SECONDS
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -111,7 +113,7 @@ class Core:
 def build(config_path=REPO / "core" / "config.toml", on_pending=None, router=route) -> Core:
     import core.openjarvis_env  # noqa: F401
     config = load_config(str(config_path))
-    engine = OllamaEngine(host=config.engine.ollama.host)
+    engine = OllamaEngine(host=config.engine.ollama.host, timeout=OLLAMA_TIMEOUT)
     return Core(BridgeClient(), engine, config.intelligence.default_model, config.agent.default_system_prompt,
                 temperature=config.intelligence.temperature, max_tokens=config.intelligence.max_tokens,
                 on_pending=on_pending, router=router)

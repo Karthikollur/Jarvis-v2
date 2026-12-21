@@ -6,8 +6,11 @@ import sys
 import threading
 import urllib.error
 
-from core.agent import build, sources
+from core.agent import OLLAMA_TIMEOUT, build, sources
 from core.bridge_client import BridgeError
+
+import httpx
+from openjarvis.engine import EngineConnectionError
 
 
 def _say(pending_id) -> None:
@@ -41,9 +44,21 @@ def _handle(core, text):
 
 def main(argv=None) -> None:
     argv = sys.argv[1:] if argv is None else argv
+    if argv:
+        request = " ".join(argv)
+    else:
+        if sys.stdin.isatty():
+            print("usage: python -m core <request>, or pipe the request on stdin")
+            raise SystemExit(1)
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", line_buffering=True)
+        sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace", line_buffering=True)
+        request = sys.stdin.buffer.read().decode("utf-8", errors="replace").strip()
+        if not request:
+            print("no request on stdin")
+            raise SystemExit(1)
     try:
         core = build(on_pending=_say)
-        print(_handle(core, " ".join(argv)))
+        print(_handle(core, request))
         for result in core.results:
             if result.tool_name == "recall_memory" and result.success:
                 shown = sources([result])
@@ -51,6 +66,12 @@ def main(argv=None) -> None:
             else:
                 line = "ok" if result.success else result.content
             print(f"  {result.tool_name}: {line}")
+    except EngineConnectionError as error:
+        if isinstance(error.__cause__, httpx.ConnectError):
+            print("Ollama is not running: start it and retry")
+        else:
+            print(f"Ollama did not answer within {int(OLLAMA_TIMEOUT)} s")
+        raise SystemExit(1)
     except KeyboardInterrupt:
         print("cancelled")
         raise SystemExit(1)

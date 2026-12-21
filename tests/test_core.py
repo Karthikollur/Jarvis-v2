@@ -2,9 +2,12 @@
 
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import io
 import json
 import os
 import socket
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -654,7 +657,7 @@ def test_bridge_tools_match_the_table():
 def test_build_reads_config(monkeypatch):
     seen = {}
 
-    def fake_engine(*, host):
+    def fake_engine(*, host, timeout):
         seen["host"] = host
         return object()
 
@@ -669,6 +672,22 @@ def test_build_reads_config(monkeypatch):
     assert built._agent._model == "qwen3.5:4b"
     assert built._agent._system_prompt == PROMPT
     assert build(router=None)._router is None
+
+
+def test_build_passes_ollama_timeout(monkeypatch):
+    from core.agent import OLLAMA_TIMEOUT
+
+    seen = {}
+
+    def fake_engine(*, host, timeout=None):
+        seen["timeout"] = timeout
+        return object()
+
+    monkeypatch.setattr("core.agent.OllamaEngine", fake_engine)
+    monkeypatch.setattr("core.agent.BridgeClient", lambda: object())
+    build()
+    assert seen["timeout"] == OLLAMA_TIMEOUT
+    assert OLLAMA_TIMEOUT == MAX_SECONDS
 
 
 def test_cli_says_when_the_bridge_is_down(monkeypatch, capsys):
@@ -792,6 +811,156 @@ def test_cli_reports_a_bridge_error(monkeypatch, capsys, error):
     assert raised.value.code == 1
     lines = capsys.readouterr().out.splitlines()
     assert len(lines) == 1 and lines[0].startswith("bridge error: ")
+
+
+def _stdin(monkeypatch, data: bytes, *, tty: bool = False):
+    """A pipe-like stdin. `buffer.read` is what `main` calls."""
+
+    class Buffer(io.BytesIO):
+        def __init__(self, raw: bytes) -> None:
+            super().__init__(raw)
+            self.reads = 0
+
+        def isatty(self) -> bool:
+            return tty
+
+        def read(self, *args, **kwargs):
+            self.reads += 1
+            return super().read(*args, **kwargs)
+
+    buf = Buffer(data)
+    monkeypatch.setattr(sys, "stdin", io.TextIOWrapper(buf, encoding="utf-8"))
+    return buf
+
+
+def test_stdin_request_reaches_handle(monkeypatch):
+    import core.__main__ as cli
+
+    got = []
+
+    class Stub:
+        results = []
+
+        def handle(self, text):
+            got.append(text)
+            return "ok"
+
+    monkeypatch.setattr(cli, "build", lambda **_kwargs: Stub())
+    _stdin(monkeypatch, "  ouvre le café  \n".encode("utf-8"))
+    cli.main([])
+    assert got == ["ouvre le café"]
+
+
+@pytest.mark.parametrize("raw", [b"", b" \n\t "])
+def test_empty_stdin_is_refused(monkeypatch, capsys, raw):
+    import core.__main__ as cli
+
+    called = []
+    monkeypatch.setattr(cli, "build", lambda **_kwargs: called.append(True))
+    _stdin(monkeypatch, raw)
+    with pytest.raises(SystemExit) as raised:
+        cli.main([])
+    assert raised.value.code == 1
+    assert capsys.readouterr().out == "no request on stdin\n"
+    assert called == []
+
+
+def test_tty_with_no_args_prints_usage(monkeypatch, capsys):
+    import core.__main__ as cli
+
+    called = []
+
+    class Stub:
+        results = []
+
+        def handle(self, _text):
+            return "ok"
+
+    monkeypatch.setattr(cli, "build", lambda **_kwargs: called.append(True) or Stub())
+    buf = _stdin(monkeypatch, b"hi", tty=True)
+    with pytest.raises(SystemExit) as raised:
+        cli.main([])
+    assert raised.value.code == 1
+    assert capsys.readouterr().out == (
+        "usage: python -m core <request>, or pipe the request on stdin\n"
+    )
+    assert buf.reads == 0
+    assert called == []
+
+
+def test_piped_stdout_is_utf8():
+    script = r"""
+import core.__main__ as cli
+
+class Stub:
+    results = []
+
+    def handle(self, _text):
+        return "\u2192 \u2713 \U0001F600 \udcff"
+
+cli.build = lambda **_kwargs: Stub()
+cli.main([])
+"""
+    env = os.environ.copy()
+    env.pop("PYTHONIOENCODING", None)
+    env.pop("PYTHONUTF8", None)
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=REPO,
+        input=b"hi\n",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=env,
+        timeout=60,
+    )
+    assert completed.returncode == 0
+    text = completed.stdout.decode("utf-8")
+    assert "→ ✓ 😀" in text
+    assert "\\udcff" in text
+
+
+def test_ollama_down_is_one_line(monkeypatch, capsys):
+    import httpx
+    from openjarvis.engine import EngineConnectionError
+
+    import core.__main__ as cli
+
+    class Stub:
+        results = []
+
+        def handle(self, _text):
+            raise EngineConnectionError("x") from httpx.ConnectError("refused")
+
+    monkeypatch.setattr(cli, "build", lambda **_kwargs: Stub())
+    _stdin(monkeypatch, b"hi")
+    with pytest.raises(SystemExit) as raised:
+        cli.main([])
+    assert raised.value.code == 1
+    captured = capsys.readouterr()
+    assert captured.out == "Ollama is not running: start it and retry\n"
+    assert captured.err == ""
+
+
+def test_ollama_timeout_is_one_line(monkeypatch, capsys):
+    import httpx
+    from openjarvis.engine import EngineConnectionError
+
+    import core.__main__ as cli
+
+    class Stub:
+        results = []
+
+        def handle(self, _text):
+            raise EngineConnectionError("x") from httpx.ReadTimeout("slow")
+
+    monkeypatch.setattr(cli, "build", lambda **_kwargs: Stub())
+    _stdin(monkeypatch, b"hi")
+    with pytest.raises(SystemExit) as raised:
+        cli.main([])
+    assert raised.value.code == 1
+    captured = capsys.readouterr()
+    assert captured.out == "Ollama did not answer within 120 s\n"
+    assert captured.err == ""
 
 
 @pytest.fixture

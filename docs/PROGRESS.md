@@ -5,6 +5,28 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 commit A landed** (Cursor). `core/__main__.py`, `core/agent.py`,
+  `tests/test_core.py`. No arguments reads the request from stdin; a tty with no
+  arguments prints the usage line and exits 1. Stdin mode reconfigures stdout and
+  stderr to UTF-8, backslashreplace, line-buffered, before any print. The stdin read
+  is outside the `try`. `EngineConnectionError` is caught first: `ConnectError` prints
+  `Ollama is not running: start it and retry`, otherwise
+  `Ollama did not answer within 120 s`. `OLLAMA_TIMEOUT = MAX_SECONDS` (120), and
+  `build()` passes `timeout=OLLAMA_TIMEOUT`. Suite
+  (`rtk proxy uv run python -m pytest`): 993 passed, 5 skipped, 1 warning, 387.91 s.
+  Mutants, each put back by restoring the removed lines (`git checkout` of the
+  uncommitted file would have dropped commit A):
+  - **A-M1** drop the `EngineConnectionError` handler: tests 5 and 6 failed with
+    `EngineConnectionError` (`ConnectError` and `ReadTimeout`). Exit 1.
+  - **A-M2** drop the stdout reconfigure: `test_piped_stdout_is_utf8` failed
+    `returncode == 0` (`assert 1 == 0`; the child raised `UnicodeEncodeError` on
+    `→`). Exit 1.
+  - **A-M3** drop `timeout=`: `test_build_passes_ollama_timeout` failed
+    `None == 120`. Exit 1.
+  - **A-M4** drop the `isatty` check: `test_tty_with_no_args_prints_usage` failed
+    `DID NOT RAISE SystemExit`. Exit 1.
+  PLAN.md not ticked. Next: the reviewer re-runs the suite and A-M1 to A-M4.
+
 - **2026-12-21: P6.2 commit A pre-edit summary reviewed: accepted with three changes**
   (Claude Code, HEAD `b40dc97`). Verify list: all true (Cursor). Accepted as written: the
   order isatty, reconfigure, empty check, build; `except EngineConnectionError` first;
@@ -3258,6 +3280,57 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-21 — Agent: Cursor (P6.2 commit A)
+
+`core/__main__.py`, `core/agent.py`, `tests/test_core.py`. No edits under
+`safety/`, `bridge/`, `config/`, `ui/`, `evals/`, or `docs/PLAN.md`. Untracked
+`p3/` left alone.
+
+`main` with arguments is unchanged. With no arguments, a tty prints
+`usage: python -m core <request>, or pipe the request on stdin` and exits 1
+without reading stdin or calling `build`. Otherwise stdout and stderr are
+reconfigured to UTF-8, `backslashreplace`, line-buffered, then the request is
+`sys.stdin.buffer.read().decode("utf-8", errors="replace").strip()`. An empty
+request prints `no request on stdin` and exits 1. That read is outside the
+`try`, so a stdin `OSError` is not reported as a bridge error.
+`httpx` and `EngineConnectionError` are imported after `core.agent`, which
+loads `core.openjarvis_env` first. The new handler is the first `except`:
+`ConnectError` prints `Ollama is not running: start it and retry`; any other
+cause prints `Ollama did not answer within 120 s`. `core/agent.py` sets
+`OLLAMA_TIMEOUT = MAX_SECONDS` and `build()` passes `timeout=OLLAMA_TIMEOUT`.
+
+`test_build_reads_config`'s stub now accepts `timeout` and still records only
+the host. Seven tests were added: stdin text reaches `handle`; empty and
+whitespace stdin; a tty with no arguments (read not called, `build` not
+called); a piped child with `PYTHONIOENCODING` and `PYTHONUTF8` removed, whose
+stdout decodes as UTF-8 and contains `→ ✓ 😀` and the six characters
+`\udcff`; Ollama down; Ollama timeout; `build()` passes the timeout.
+
+Suite: `rtk proxy uv run python -m pytest` — 993 passed, 5 skipped, 1 warning,
+387.91 s. Was 985 passed.
+
+Mutants. A kill is the named test failing because of the mutant. Each mutant
+was restored by writing the removed lines back. `git checkout -- core/__main__.py`
+was tried after A-M1 and reverted the whole uncommitted file to HEAD; the file
+was rewritten, the commit A tests passed again (8 passed, 3.63 s), and A-M1 was
+re-run. Later restores were the inverse edit, not `git checkout`.
+
+- **A-M1.** Removed the `EngineConnectionError` handler. Tests 5 and 6, exit 1,
+  1.69 s. Both failed with `openjarvis.engine._base.EngineConnectionError: x`,
+  caused by `httpx.ConnectError: refused` and `httpx.ReadTimeout: slow`.
+- **A-M2.** Removed the stdout `reconfigure`. `test_piped_stdout_is_utf8`,
+  exit 1, 3.66 s. Failing assert `completed.returncode == 0` (`assert 1 == 0`).
+  The child stderr was `UnicodeEncodeError` on `\u2192`.
+- **A-M3.** Removed `timeout=OLLAMA_TIMEOUT`. `test_build_passes_ollama_timeout`,
+  exit 1, 2.28 s. `assert seen["timeout"] == OLLAMA_TIMEOUT` failed
+  `None == 120`.
+- **A-M4.** Removed the `isatty` check. `test_tty_with_no_args_prints_usage`,
+  exit 1, 2.08 s. `pytest.raises(SystemExit)` reported `DID NOT RAISE SystemExit`.
+  Captured stdout was `ok`.
+
+After the last restore, the commit A tests passed again (9 passed, 3.83 s).
+PLAN.md not ticked. Next: the reviewer re-runs the suite and A-M1 to A-M4.
 
 ### 2026-12-21 — Agent: Cursor (P6.3 commit C3)
 
