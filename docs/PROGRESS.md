@@ -5,6 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 plan gains commit B2, approved by Karthik** ("Yes, add B2"; Claude
+  Code). `docs/plans/P6.2.md` section B2: `tests/test_core_tools.py` only,
+  `test_outcome_is_spelled_out` gains `else: assert "Nothing was done" not in
+  result.content`. Mutant B-M2 (append ` Nothing was done.` to `OUTCOMES["failed"]`) must
+  fail `test_outcome_is_spelled_out[failed]`. Plan header and Done when now read six
+  commits (A, B, B2, C, D, E). Next: Cursor posts the B2 pre-edit summary; Karthik's go.
+
 - **2026-12-21: P6.2 commit B (`85f98f7`) reviewed: ACCEPTED, one test gap** (Claude Code).
   - **Diff:** matches section B and the pre-edit change. `OUTCOMES` is D4 word for word.
     `core/tools.py:55` is the only changed return; `_wait` hands back
