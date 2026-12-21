@@ -5,6 +5,33 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 commit A pre-edit summary reviewed: accepted with three changes**
+  (Claude Code, HEAD `b40dc97`). Verify list: all true (Cursor). Accepted as written: the
+  order isatty, reconfigure, empty check, build; `except EngineConnectionError` first;
+  `test_build_reads_config`'s stub takes `timeout` without adding it to `seen`; tests 5 and
+  6 feed a non-empty stdin (under pytest `sys.stdin` has no `.buffer`). Changes:
+  - **Test 4 strips `PYTHONIOENCODING` and `PYTHONUTF8` from the child's environment.**
+    Cursor's agent shell sets `PYTHONIOENCODING=utf-8:surrogateescape`; Karthik's does not
+    (reviewer: unset in the shell, not set at User or Machine level, ANSI code page 1252).
+    So the panel's child really gets a cp1252 pipe, and the test must check that case on
+    every machine; A-M2's kill is then the `returncode == 0` assert everywhere. The lone
+    surrogate is asserted as the six-character text `\udcff` (backslashreplace).
+  - **The stdin read stays outside the `try`**, and test 3 uses a recording fake stdin
+    (`isatty` true, `read` returns `b"hi"` and records the call) instead of one whose
+    `read` raises: asserts usage line, exit 1, `read` not called, `build` not called. The
+    summary's A-M4 kill relied on an `OSError` from `read` reaching the `bridge error:`
+    handler, which only happens if the read is inside the `try`, where a stdin failure
+    would be misreported as a bridge error.
+  - **Import order:** `import httpx` and `from openjarvis.engine import
+    EngineConnectionError` go after `from core.agent import build, sources`, because
+    `core.agent` imports `core.openjarvis_env`, which must run before any `openjarvis`
+    import (it sets `OPENJARVIS_HOME` and `OPENJARVIS_CONFIG`).
+  - **Kill rule, restated:** the named test fails because of the mutant: an assert,
+    `pytest.raises` reporting DID NOT RAISE, or the exception a removed handler would
+    have caught (A-M1). A collection, import or fixture error is not a kill.
+
+  Next: Karthik's go; Cursor commits A.
+
 - **2026-12-21: P6.2 plan APPROVED** (Karthik: "Approve as recommended"): D1 (a)
   `OLLAMA_TIMEOUT = MAX_SECONDS` (120 s), D2 (a) steps are every audit event after Ask,
   D3 (a) the 200-entry ring inside `AuditLog` (`safety/audit.py`, read-only `since()`),
