@@ -5,6 +5,24 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.3 commit C3 landed** (Cursor). `tests/test_ui_panel.py` only.
+  `test_three_redraws_keep_the_bottom_without_a_test_count` scrolls a 20-path batch
+  to the bottom, then waits through `time_left` 75, 50, and 25 with no `count` from
+  the test. One `count` after the last wait, then `yview()[1] == 1.0`. Suite
+  (`rtk proxy uv run python -m pytest`; Smart App Control blocks `pytest.exe`):
+  985 passed, 5 skipped, 1 warning, 364.94 s. Mutants, each restored with
+  `git checkout -- ui/app.py` and an empty `git diff -- ui/app.py`:
+  - **M9b** (drop the `count` before the read; the `if same` only held that call):
+    killed. `tests/test_ui_panel.py:595` `assert seen[1] == 1.0, seen`.
+    `yview()` `(0.6468023255813954, 0.9258720930232558)`. Exit 1, 1.85 s.
+  - **M9d** (drop the `count` before `yview_moveto`): killed. Same line.
+    `yview()` `(0.438953488372093, 0.7180232558139535)`. Exit 1, 1.85 s.
+  - **M9** (drop `yview_moveto`): killed the C2 test. `tests/test_ui_panel.py:553`
+    `assert card.yview()[0] == saved`, `0.0 == 0.7209302325581395`. Exit 1, 0.84 s.
+    The same mutant then printed `yview()` `(0.0, 0.27906976744186046)`; that
+    assertion message was removed before commit.
+  PLAN.md not ticked. Next: the reviewer re-runs the suite and M9, M9b, M9d, then ticks P6.3.
+
 - **2026-12-21: P6.3 C3 pre-edit summary reviewed: accepted with one addition** (Claude
   Code, HEAD `367f116`). Test `test_three_redraws_keep_the_bottom_without_a_test_count`
   at the end of `tests/test_ui_panel.py`, reusing `root`, `_item`, `_Hold`, `_until`,
@@ -3145,6 +3163,45 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-21 — Agent: Cursor (P6.3 commit C3)
+
+`tests/test_ui_panel.py` only. No edits under `ui/`, `safety/`, `bridge/`,
+`config/`, `core/`, `evals/`, or `docs/PLAN.md`. Untracked `p3/` left alone.
+
+`test_three_redraws_keep_the_bottom_without_a_test_count` reuses the C2 20-path
+`move_files` card, `_Hold`, and `_until`. It scrolls with `yview_moveto(1.0)`,
+flushes geometry with `root.update()`, and does not call `count`. Three later
+polls set `time_left` to 75, then 50, then 25. Each wait is `_until` on the
+card text (`window.update()` and a 0.02 s sleep). After the third, one
+`count -update`, then `yview()[1] == 1.0`. The assertion message is the tuple
+so a failure prints `yview()`.
+
+On the unmutated tree the new test passed in 1.97 s. Full suite:
+`rtk proxy uv run python -m pytest` — 985 passed, 5 skipped, 1 warning, 364.94 s.
+Was 984 passed. `pytest.exe` is blocked by Smart App Control, so the run goes
+through `python -m pytest` under `rtk proxy`.
+
+Mutants. A kill is that final assert failing (pytest exit 1). A timeout on
+`assert _until(...)` or a collection error does not count. Each mutant was
+restored with `git checkout -- ui/app.py`; `git diff -- ui/app.py` was empty.
+
+- **M9b.** Removed the `count` that runs before `kept` is read. That `if same`
+  contained only the count, so the `if` went with it (an empty `if` does not
+  parse). New test, exit 1, 1.85 s. Failing line
+  `tests/test_ui_panel.py:595`, `assert seen[1] == 1.0, seen`.
+  `yview()` `(0.6468023255813954, 0.9258720930232558)`.
+- **M9d.** Removed the `count` before `yview_moveto`. New test, exit 1, 1.85 s.
+  Same line. `yview()` `(0.438953488372093, 0.7180232558139535)`.
+- **M9.** Removed `self._card.yview_moveto(kept)`. C2 test
+  `test_same_card_keeps_scroll_and_a_new_card_starts_at_the_top`, exit 1, 0.84 s.
+  Failing line `tests/test_ui_panel.py:553`, `assert card.yview()[0] == saved`,
+  `0.0 == 0.7209302325581395`. A second run of the same mutant, with `yview()`
+  as the assertion message, reported `(0.0, 0.27906976744186046)`. The message
+  was removed. The committed C2 test is unchanged.
+
+PLAN.md not ticked. Next: the reviewer re-runs the suite and M9, M9b, and M9d,
+then ticks P6.3.
 
 ### 2026-12-11 — Agent: Cursor (P6.3 commit C2)
 

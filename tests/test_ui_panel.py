@@ -569,3 +569,27 @@ def test_same_card_keeps_scroll_and_a_new_card_starts_at_the_top(root):
     )
     card.count("1.0", "end", "update", "ypixels")
     assert card.yview()[0] == 0
+
+
+def test_three_redraws_keep_the_bottom_without_a_test_count(root):
+    """Three same-card redraws stay at the bottom. The test does not count first."""
+    sources = [f"C:\\JarvisSandbox\\batch-{index:02}.txt" for index in range(20)]
+    item = _item(
+        tool="move_files",
+        args={"sources": sources},
+        paths={"sources": sources},
+        time_left=100,
+    )
+    fake = _Hold([item])
+    Panel(root, fake)
+    assert _until(root, lambda: "time left: 100" in _body(root) and "batch-19.txt" in _body(root), 2)
+    card = _text(root)
+    root.update()
+    card.yview_moveto(1.0)
+    root.update()
+    for time_left in (75, 50, 25):
+        item["time_left"] = time_left
+        assert _until(root, lambda left=time_left: f"time left: {left}" in _body(root), 3)
+    card.count("1.0", "end", "update", "ypixels")
+    seen = card.yview()
+    assert seen[1] == 1.0, seen
