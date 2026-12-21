@@ -5,6 +5,17 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 commit B landed** (Cursor, `85f98f7`). `core/tools.py`,
+  `tests/test_core.py`, `tests/test_core_tools.py`. `BridgeTool.call` returns
+  `OUTCOMES.get(status, status)` for every non-`done` outcome, `timed out` included.
+  `refused:` and `bridge <n>:` are unchanged. `tests/test_core.py` lines 585 and 608
+  now check the sentence. Test 3 runs a real `BridgeTool.call` with outcome `expired`
+  and checks the CLI line. Suite (`rtk proxy uv run python -m pytest`): 999 passed,
+  5 skipped, 1 warning, 346.68 s. Committed locally, then B-M1 (return the bare
+  status): tests 1 and 3 failed on their asserts, test 2 stayed green. Restored with
+  `git checkout -- core/tools.py`, tree clean. PLAN.md not ticked. Next: the reviewer
+  re-runs the suite and B-M1.
+
 - **2026-12-21: P6.2 commit B pre-edit summary reviewed: accepted with one change**
   (Claude Code, HEAD `524e0b6`). `OUTCOMES` matches D4. One return changes:
   `core/tools.py:46` (reached by every non-`done` outcome, `timed out` from `_wait`
@@ -3324,6 +3335,37 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-21 — Agent: Cursor (P6.2 commit B)
+
+`core/tools.py`, `tests/test_core.py`, `tests/test_core_tools.py`. No edits under
+`safety/`, `bridge/`, `config/`, `ui/`, `evals/`, or `docs/PLAN.md`. Untracked
+`p3/` left alone.
+
+`OUTCOMES` holds the five D4 sentences. `BridgeTool.call` line 46 is the only
+bare-status return, and it now uses `OUTCOMES.get(status, status)`. `_wait` still
+returns the bare `timed out` status; `call` turns it into the sentence. `success`
+stays `False`. `refused:` and `bridge <n>:` are unchanged.
+
+`tests/test_core.py` line 585 is now `any(text.startswith("denied:") ...)`.
+Line 608 checks `OUTCOMES["timed out"]`. `test_cli_prints_the_expired_sentence`
+calls a real `BridgeTool` whose fake outcome is `expired`, puts that result in
+the CLI stub, and expects
+`  create_folder: expired: the user did not approve in time. Nothing was done.`
+`tests/test_core_tools.py` gained the four status cases and the `weird`
+pass-through, with the same fake client.
+
+Suite before the commit: `rtk proxy uv run python -m pytest` — 999 passed,
+5 skipped, 1 warning, 346.68 s. Was 993 passed. Committed locally as `85f98f7`
+before the mutant.
+
+B-M1 returned `body["status"]` again. Exit 1, 2.16 s. Test 1 failed on
+`content.startswith("<status>:")` for all four statuses (content was the bare
+word). Test 3 failed the printed-line assert: the CLI printed
+`  create_folder: expired`. Test 2 stayed green. Restored with
+`git checkout -- core/tools.py`. `git diff -- core/tools.py` was empty.
+
+PLAN.md not ticked. Next: the reviewer re-runs the suite and B-M1.
 
 ### 2026-12-21 — Agent: Cursor (P6.2 commit A)
 
