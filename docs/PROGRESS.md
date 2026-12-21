@@ -5,6 +5,33 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 commit A (`23b74cf`) reviewed: ACCEPTED** (Claude Code).
+  - **Diff:** matches section A and the three review changes. The stdin read sits before
+    the `try`; `httpx` and `EngineConnectionError` are imported after `core.agent`; the
+    reconfigure comes before the `no request on stdin` print; test 3 counts reads
+    (`buf.reads == 0`); test 4 pops `PYTHONIOENCODING` and `PYTHONUTF8` from the child's
+    environment and asserts the text `\udcff`.
+  - **Suite** (reviewer, `rtk proxy`, HEAD `23b74cf`): 993 passed, 5 skipped, 1 warning,
+    546.71 s (a probe ran alongside). Matches the implementer (993 / 5 / 1).
+  - **Mutants** (reviewer, applied by script to the committed files, restored with
+    `git checkout -- core/`, tree clean after): A-M1 both Ollama tests fail with
+    `EngineConnectionError: x`; A-M2 `assert 1 == 0`, the child's stderr shows
+    `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'`; A-M3
+    `assert None == 120`; A-M4 `DID NOT RAISE SystemExit`. All match.
+  - **Probe** (reviewer, scratch): a real `OllamaEngine.generate` against a closed port
+    raises `EngineConnectionError` from `ConnectError`, and against a server that accepts
+    and never answers (timeout 1 s) from `ReadTimeout`. So the two lines map to the real
+    causes, not only to the test's fakes.
+  - **Process note:** the implementer's `git checkout -- core/__main__.py` after A-M1 wiped
+    the uncommitted commit A code, which was then rewritten. For the next commits: commit
+    locally first, then run the mutants, so `git checkout` restores the committed version.
+    The reviewer's re-run on the committed code is what counts here, and it matches.
+  - **Nit, no action:** `test_stdin_request_reaches_handle` has no `capsys`, so `main`
+    reconfigures pytest's own capture stream for the rest of the session. Harmless today.
+
+  PLAN.md not ticked (P6.2 has four commits to go). Next: Cursor posts the commit B
+  pre-edit summary; Karthik's go.
+
 - **2026-12-21: P6.2 commit A landed** (Cursor). `core/__main__.py`, `core/agent.py`,
   `tests/test_core.py`. No arguments reads the request from stdin; a tty with no
   arguments prints the usage line and exits 1. Stdin mode reconfigures stdout and
