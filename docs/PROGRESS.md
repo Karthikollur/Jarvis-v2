@@ -5,6 +5,15 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 plan section D gains "outcomes that did not run"** (Claude Code,
+  HEAD `352e607`, Karthik: "Fold into P6.2"). `docs/plans/P6.md` section D: the tool
+  result for `denied`, `expired`, `cancelled`, `failed` and `timed out` becomes one
+  sentence starting with the status and saying nothing was done; tests per status, one
+  mutant, a manual re-run of P6.3 checks 1 and 5. Open question marked answered; Decisions
+  entry added. Docs only; suite not run. Next: the P6.2 step plan
+  (`docs/plans/P6.2.md`), which needs the Ollama timeout measured first; still open for
+  Karthik: whether `p3/` stays.
+
 - **2026-12-21: P6.3 commit C3 (`2a1b171`) reviewed: ACCEPTED. P6.3 ticked** (Claude
   Code). P6.3's "Done when" is met: A, B, C, C2 and C3 committed and reviewed, mutants
   recorded, reviewer re-runs match, manual check passed (2026-12-21).
@@ -2106,7 +2115,8 @@ Newest session entry goes at the top of the Session log.
 
 ## Open questions for Karthik
 
-- **2026-12-21: the model reports a delete that never ran** (Claude Code). From the P6.3
+- **2026-12-21: the model reports a delete that never ran** (Claude Code).
+  ANSWERED 2026-12-21: folded into P6.2 (plan section D, Decisions). From the P6.3
   manual check. After an expired `delete_file` the CLI printed `delete_file: expired`,
   the file was untouched, and `qwen3.5:4b` still replied "has been deleted". After a deny
   it asked whether to go ahead with the delete.
@@ -2487,6 +2497,11 @@ Newest session entry goes at the top of the Session log.
 ## Decisions
 
 Format: `YYYY-MM-DD — decision — reason — who`
+
+- 2026-12-21 — The fix for the model reporting a T2 action that did not run (spell out
+  `denied`, `expired`, `cancelled`, `failed` in the tool result) goes into P6.2, plan
+  section D — P6.2 already changes what the CLI and panel tell the user when something
+  fails; no separate item — Karthik ("Fold into P6.2").
 
 - 2026-12-20 — P3.8 added: `volume`, `media`, `brightness`, `lock_screen` as T1 bridge
   tools with one fixed-choice argument each, done after P6 closes and before P5 resumes
