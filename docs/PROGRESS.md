@@ -5,6 +5,23 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 commit B pre-edit summary reviewed: accepted with one change**
+  (Claude Code, HEAD `524e0b6`). `OUTCOMES` matches D4. One return changes:
+  `core/tools.py:46` (reached by every non-`done` outcome, `timed out` from `_wait`
+  included); `refused:` and `bridge <n>:` stay. Line numbers moved with commit A: the two
+  asserts are now `tests/test_core.py` 585 and 608; both rewrites accepted. Reviewer
+  grep: nothing in `core/`, `evals/` or `ui/` compares a tool result's content to a bare
+  status word, so only those two tests change.
+  - **Change (plan error, the planner's):** the plan said B-M1 fails test 3, but test 3 as
+    written builds its `ToolResult` from `OUTCOMES["expired"]` and never calls
+    `BridgeTool.call`, so no mutant of `call` can reach it. Test 3 now takes its result
+    from a real `BridgeTool("create_folder", fake, lambda: "t", sleep=lambda _s: None)
+    .call({})` with the fake client from tests 1 and 2 (outcome `expired`), puts it in the
+    stub's `results`, and asserts the printed line. Then B-M1 fails tests 1 and 3, and
+    test 3 is the one check that runs from `call` to the CLI line.
+
+  Next: Karthik's go; Cursor commits B (commit locally before the mutant).
+
 - **2026-12-21: P6.2 commit A (`23b74cf`) reviewed: ACCEPTED** (Claude Code).
   - **Diff:** matches section A and the three review changes. The stdin read sits before
     the `try`; `httpx` and `EngineConnectionError` are imported after `core.agent`; the
