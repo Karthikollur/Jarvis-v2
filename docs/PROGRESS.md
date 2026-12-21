@@ -5,6 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 plan APPROVED** (Karthik: "Approve as recommended"): D1 (a)
+  `OLLAMA_TIMEOUT = MAX_SECONDS` (120 s), D2 (a) steps are every audit event after Ask,
+  D3 (a) the 200-entry ring inside `AuditLog` (`safety/audit.py`, read-only `since()`),
+  D4 (a) the outcome wording as in the plan's table. `docs/plans/P6.2.md` status and the
+  PLAN.md line updated. Next: Cursor runs the plan's "Verify before executing" list and
+  posts the commit A pre-edit summary; Karthik's go per commit.
+
 - **2026-12-21: P6.2 step plan `docs/plans/P6.2.md` written as DRAFT** (Claude Code, HEAD
   `57db104`, Karthik: "Write P6.2 plan", then "P6.2 first"). Correction to the P6.3 close
   entry: the approved P6 order put P6.5 before P6.2; Karthik moved P6.2 first (Decisions).
@@ -2514,6 +2521,11 @@ Newest session entry goes at the top of the Session log.
 ## Decisions
 
 Format: `YYYY-MM-DD — decision — reason — who`
+
+- 2026-12-21 — P6.2 plan approved with D1 (a) Ollama timeout 120 s = `MAX_SECONDS`,
+  D2 (a) steps since Ask, D3 (a) event ring in `AuditLog`, D4 (a) outcome wording as
+  written — recommended options; measurements in Current state — Karthik ("Approve as
+  recommended").
 
 - 2026-12-21 — P6 section order becomes A, B, D, C, E: P6.2 (live steps, request box)
   before P6.5 (Stop) — P6.5's tests stop a running request child and need Resume before
