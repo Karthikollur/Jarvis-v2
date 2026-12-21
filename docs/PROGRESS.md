@@ -5,6 +5,37 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.2 commit B (`85f98f7`) reviewed: ACCEPTED, one test gap** (Claude Code).
+  - **Diff:** matches section B and the pre-edit change. `OUTCOMES` is D4 word for word.
+    `core/tools.py:55` is the only changed return; `_wait` hands back
+    `(200, {"status": "timed out"})`, so a timeout reaches that same line. `refused:` and
+    `bridge <n>:` unchanged. Test 3 builds its result from a real `BridgeTool.call` with
+    outcome `expired`. Reviewer grep at HEAD: nothing in `core/`, `evals/` or `ui/` compares
+    content to a bare status word.
+  - **Suite** (reviewer, `rtk proxy`, HEAD `496e2a1`): 999 passed, 5 skipped, 1 warning,
+    296.61 s. Matches the implementer (999 / 5 / 1).
+  - **B-M1** (reviewer, `sed` on the committed file, restored with
+    `git checkout -- core/tools.py`, tree clean after): exit 1, 7 failed, 3 passed. All four
+    `test_outcome_is_spelled_out` cases fail (content was the bare word), and
+    `test_cli_prints_the_expired_sentence` fails with the CLI line `  create_folder: expired`.
+    `test_unknown_outcome_passes_through` stays green. The rewritten asserts at
+    `tests/test_core.py` 585 (deny) and 608 (timeout) fail too. Matches the implementer.
+  - **Gap (planner's, the reviewer wrote test 1):** extra mutant B-M2 appends
+    `Nothing was done.` to the `failed` sentence. It **survives** (17 passed, exit 0). D4 left
+    that phrase out of `failed` on purpose: a tool that raises partway may have done part of
+    the work. No test pins it, so a later edit could have the model tell Karthik nothing
+    happened after a partial failure. Proposed fix, as plan change B2 (needs Karthik's OK):
+    `tests/test_core_tools.py` only, in `test_outcome_is_spelled_out` add
+    `else: assert "Nothing was done" not in result.content`; B-M2 must then fail
+    `test_outcome_is_spelled_out[failed]`.
+  - **Process:** commit B was committed locally before the mutant, as asked after commit A.
+  - **Nit, no action:** the older `test_cli_prints_ok_and_expired` still hands the CLI a
+    hand-built bare `expired`, a line real use no longer prints. It still checks the CLI's
+    formatting, so it stays.
+
+  PLAN.md not ticked (P6.2 has C, D, E to go). Next: Karthik decides on B2; then Cursor
+  posts the commit C pre-edit summary.
+
 - **2026-12-21: P6.2 commit B landed** (Cursor, `85f98f7`). `core/tools.py`,
   `tests/test_core.py`, `tests/test_core_tools.py`. `BridgeTool.call` returns
   `OUTCOMES.get(status, status)` for every non-`done` outcome, `timed out` included.
