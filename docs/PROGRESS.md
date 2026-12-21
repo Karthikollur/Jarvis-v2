@@ -5,6 +5,15 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-21: P6.3 manual check PASSED, all six** (Karthik ran it; Claude Code recorded
+  it, HEAD `ba4020a`). Details under the manual check in `docs/plans/P6.3.md`. Check 4 had
+  no overflow, so the scroll restore was not exercised by hand; the C2 test and C3 cover
+  it. **New finding (Open questions):** after an expired card the model told Karthik
+  "The file spare3.txt has been deleted", and after a deny it offered to delete again. The
+  CLI's `delete_file: expired` line was right; the model reply was not. Not a panel bug,
+  so it does not block P6.3. PLAN.md not ticked: C3 is still open. Docs only; suite not
+  run. Next: Cursor's C3 pre-edit summary; Karthik's go; reviewer ticks P6.3 after C3.
+
 - **2026-12-20: P3.8 plan APPROVED** (Karthik: "Approve the plan"). `docs/plans/P3.8.md`
   status and the PLAN.md line updated. Cursor starts with the plan's "Verify before
   executing" list and a pre-edit summary for section A, but only after P6 closes.
@@ -2043,6 +2052,25 @@ Newest session entry goes at the top of the Session log.
   `$env:OPENJARVIS_HOME = "$PWD\.openjarvis"; $env:OPENJARVIS_CONFIG = "$PWD\core\config.toml"; uv run python -m openjarvis.cli ask --no-stream "hi"`
 
 ## Open questions for Karthik
+
+- **2026-12-21: the model reports a delete that never ran** (Claude Code). From the P6.3
+  manual check. After an expired `delete_file` the CLI printed `delete_file: expired`,
+  the file was untouched, and `qwen3.5:4b` still replied "has been deleted". After a deny
+  it asked whether to go ahead with the delete.
+  - **Cause:** `core/tools.py` `BridgeTool.call` returns the bare bridge status as the
+    tool content: `ToolResult(self.tool_id, body["status"], False)`, so the model sees
+    only `expired`, `denied` or `cancelled`. A 4B model does not read one word as "this
+    did not happen, do not offer it again".
+  - **Proposed fix, one line plus tests:** spell the outcome out in that content, e.g.
+    `expired: not approved in time. Nothing was done. Tell the user it was not done.`,
+    with similar lines for `denied` ("the user refused; do not ask again") and
+    `cancelled`. `success` stays `False`. A test per status checks the content. Then a
+    manual re-run of checks 1 and 5 to see whether the reply follows.
+  - **Ceiling:** the wording only nudges the model. The CLI outcome line is the true
+    record and stays. If the model still lies, the next step is for the CLI to print its
+    own sentence for a non-done T2 result, not just the model's reply.
+  - **Where:** a small P6 item after P6.3 closes (Cursor implements), or folded into
+    P6.2, which already touches CLI error lines. Karthik decides.
 
 - **2026-12-20: volume, media, brightness and lock as bridge tools** (Claude Code).
   ANSWERED 2026-12-20: (a), as P3.8 (Decisions). From the `p3/jarvis_text.py` review
