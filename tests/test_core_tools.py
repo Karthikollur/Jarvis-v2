@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from core.tools import BridgeTool
 from safety.policy import TOOLS
 
 REPO = Path(__file__).resolve().parents[1]
@@ -115,3 +116,36 @@ def test_executor_built_from_bridge_tools_refuses_built_ins():
 @pytest.mark.parametrize("name", BUILT_INS)
 def test_built_ins_are_not_bridge_tools(name):
     assert name not in TOOLS
+
+
+class _Outcome:
+    """A bridge that queues the call and then answers with one outcome status."""
+
+    def __init__(self, status: str) -> None:
+        self.status = status
+
+    def tool(self, _task_id, _name, _args):
+        return 202, {"pending_id": "p1"}
+
+    def outcome(self, _pending_id):
+        return 200, {"status": self.status}
+
+
+def _call(status: str):
+    tool = BridgeTool("create_folder", _Outcome(status), lambda: "t", sleep=lambda _s: None)
+    return tool.call({})
+
+
+@pytest.mark.parametrize("status", ["denied", "expired", "cancelled", "failed"])
+def test_outcome_is_spelled_out(status):
+    result = _call(status)
+    assert result.success is False
+    assert result.content.startswith(f"{status}:")
+    if status != "failed":
+        assert "Nothing was done" in result.content
+
+
+def test_unknown_outcome_passes_through():
+    result = _call("weird")
+    assert result.success is False
+    assert result.content == "weird"

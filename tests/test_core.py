@@ -25,7 +25,7 @@ from bridge.app import create_app, load_token
 from core.agent import Core, GuardError, build, sources
 from core.bridge_client import BridgeClient, BridgeError
 from core.specs import SPECS
-from core.tools import BridgeTool, bridge_tools
+from core.tools import OUTCOMES, BridgeTool, bridge_tools
 from memory.embed import DocsRoot
 from memory.store import connect
 from openjarvis.core.types import Role, ToolResult
@@ -582,7 +582,7 @@ def test_pending_approve_and_deny(live_bridge, decision):
         assert any('"created": true' in text for text in texts)
     else:
         assert not (root / "y").exists()
-        assert "denied" in texts
+        assert any(text.startswith("denied:") for text in texts)
 
 
 def test_wait_times_out(live_bridge):
@@ -605,7 +605,7 @@ def test_wait_times_out(live_bridge):
 
     tool = BridgeTool("create_folder", Counting(), lambda: task, clock=clock, sleep=lambda _seconds: None)
     result = tool.execute(path=str(root / "late"))
-    assert result.success is False and result.content == "timed out"
+    assert result.success is False and result.content == OUTCOMES["timed out"]
     assert reads["n"] == 1
     assert not (root / "late").exists()
 
@@ -756,6 +756,33 @@ def test_cli_prints_ok_and_expired(monkeypatch, capsys):
         "I created it\n"
         "  get_time: ok\n"
         "  create_folder: expired\n"
+    )
+
+
+def test_cli_prints_the_expired_sentence(monkeypatch, capsys):
+    import core.__main__ as cli
+
+    class Fake:
+        def tool(self, _task_id, _name, _args):
+            return 202, {"pending_id": "p1"}
+
+        def outcome(self, _pending_id):
+            return 200, {"status": "expired"}
+
+    result = BridgeTool("create_folder", Fake(), lambda: "t", sleep=lambda _s: None).call({})
+
+    class Stub:
+        def __init__(self):
+            self.results = [result]
+
+        def handle(self, _text):
+            return "I created it"
+
+    monkeypatch.setattr(cli, "build", lambda **_kwargs: Stub())
+    cli.main(["make a folder"])
+    assert capsys.readouterr().out == (
+        "I created it\n"
+        "  create_folder: expired: the user did not approve in time. Nothing was done.\n"
     )
 
 

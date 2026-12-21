@@ -15,6 +15,14 @@ from safety.policy import MAX_SECONDS, TOOLS
 
 POLL = 0.5  # seconds between /outcome reads while an action waits for a click
 
+OUTCOMES = {
+    "denied": "denied: the user refused this action. Nothing was done. Do not offer it again.",
+    "expired": "expired: the user did not approve in time. Nothing was done.",
+    "cancelled": "cancelled: the task was stopped. Nothing was done.",
+    "failed": "failed: the action did not complete.",
+    "timed out": "timed out: no decision arrived in time. Nothing was done.",
+}
+
 
 class BridgeTool(BaseTool):
     """One bridge tool. The bridge and safety/ decide; this only carries the call (rule 13)."""
@@ -43,7 +51,8 @@ class BridgeTool(BaseTool):
             if status != 200:  # a bridge error while waiting
                 return ToolResult(self.tool_id, f"bridge {status}: {body.get('detail', '')}", False)
             if body["status"] != "done":
-                return ToolResult(self.tool_id, body["status"], False)  # denied / expired / cancelled / failed
+                status = body["status"]
+                return ToolResult(self.tool_id, OUTCOMES.get(status, status), False)
             return ToolResult(self.tool_id, json.dumps(body["result"]), True)
         if status == 200:
             return ToolResult(self.tool_id, json.dumps(body["result"]), True)
