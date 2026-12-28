@@ -5,6 +5,14 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 plan gains commit C3, approved by Karthik** ("Yes, add C3"; Claude
+  Code). `docs/plans/P6.2.md` section C3: `tests/test_ui_panel.py` only, the new
+  `_open_root` body and one test, both given in full. Mutant C-M7. Checked in scratch
+  copies: 23 passed on three runs; C-M7 gives 1 failed, 22 passed, only the new test. Plan
+  header and Done when read eight commits (A, B, B2, C, C2, C3, D, E). Fully specified, so
+  Karthik's relay to Cursor carries the go for C3 with no separate pre-edit summary. Next:
+  Cursor lands C3; the reviewer re-runs the suite and C-M7.
+
 - **2026-12-28: P6.2 commit C2 (`cce8c29`) reviewed: ACCEPTED. Older test-helper crash
   found** (Claude Code).
   - **Diff:** the two tests, word for word from section C2. No product code.
