@@ -143,6 +143,8 @@ def test_outcome_is_spelled_out(status):
     assert result.content.startswith(f"{status}:")
     if status != "failed":
         assert "Nothing was done" in result.content
+    else:
+        assert "Nothing was done" not in result.content
 
 
 def test_unknown_outcome_passes_through():
