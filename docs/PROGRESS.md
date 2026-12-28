@@ -5,6 +5,23 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit C pre-edit summary reviewed: accepted with one change** (Claude
+  Code, HEAD `dd5b60b`). Matches section C. In `safety/audit.py` nothing about the written
+  line changes; the ring append sits after `handle.flush()`, under the lock. Reviewer built
+  it in a scratch copy outside the repo: tests 1 to 8 pass with the existing audit, route,
+  token and role tests (43 passed; not the full suite). C-M1 fails test 2, C-M2 fails
+  test 5, C-M3 fails test 1.
+  - **Change (plan gap, the planner's):** test 5 uses a missing folder, so only `open`
+    fails. Mutant **C-M4** (move the two ring lines above `handle.write`, inside the
+    `with`) survives it: on a full disk `/events` would show an event the log never
+    recorded. Test 5 gains a second case: a stub path whose `open` succeeds and whose
+    `flush` raises `OSError`; `write` raises, then `since(0) == ([], 0)`. C-M4 must fail
+    that case (checked in the scratch copy). Tests only, no change to the planned code.
+  - `raw_call` for test 6 is right, and accepted.
+
+  Next: Karthik's go, which covers the change; Cursor commits C locally, then runs C-M1 to
+  C-M4.
+
 - **2026-12-28: P6.2 commit B2 (`457a53c`) reviewed: ACCEPTED** (Claude Code).
   - **Diff:** two lines in `tests/test_core_tools.py`, exactly section B2. Nothing under
     `core/`.
