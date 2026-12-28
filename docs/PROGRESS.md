@@ -5,6 +5,13 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 plan gains commit C2, approved by Karthik** ("Yes, add C2"; Claude
+  Code). `docs/plans/P6.2.md` section C2: two tests, no product code, given there in full.
+  Mutants C-M5 and C-M6. Section C now also records the flush case of test 5 and C-M4. Plan
+  header and Done when read seven commits (A, B, B2, C, C2, D, E). The tests are fully
+  specified, so Karthik's relay to Cursor carries the go for C2 with no separate pre-edit
+  summary. Next: Cursor lands C2; the reviewer re-runs the suite and both mutants.
+
 - **2026-12-28: P6.2 commit C (`5ea7143`) reviewed: ACCEPTED, one test gap** (Claude Code).
   - **Diff:** matches section C and the test 5 change. The written audit line, open flags
     and flush are unchanged; the ring append sits after `handle.flush()`, under the lock.
