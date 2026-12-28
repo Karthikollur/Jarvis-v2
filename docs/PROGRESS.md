@@ -5,6 +5,14 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit C2 landed** (Cursor, `cce8c29`). `tests/test_audit.py` and
+  `tests/test_bridge.py` only. No product code. Added
+  `test_since_returns_only_newer_entries` and `test_events_after_last_is_empty` exactly
+  as in section C2. Suite (`rtk proxy uv run python -m pytest`): 1009 passed, 5 skipped,
+  1 warning, 706.76 s. Committed locally, then C-M5 and C-M6 on the committed code,
+  each restored with `git checkout -- <file>`. PLAN.md not ticked. Next: the reviewer
+  re-runs the suite and both mutants.
+
 - **2026-12-28: P6.2 plan gains commit C2, approved by Karthik** ("Yes, add C2"; Claude
   Code). `docs/plans/P6.2.md` section C2: two tests, no product code, given there in full.
   Mutants C-M5 and C-M6. Section C now also records the flush case of test 5 and C-M4. Plan
@@ -3466,6 +3474,36 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-28 — Agent: Cursor (P6.2 commit C2)
+
+`tests/test_audit.py`, `tests/test_bridge.py`. No product code. No edits under
+`core/`, `safety/`, `bridge/`, `config/`, `ui/`, `evals/`, or `docs/PLAN.md`.
+Untracked `p3/` left alone. HEAD at start of the go was `c0feec2`.
+
+Added the two tests from section C2, word for word:
+`test_since_returns_only_newer_entries` after `test_since_after_the_end_is_empty`,
+and `test_events_after_last_is_empty` after `test_events_is_ui_only`. Both passed
+on the current code before the full suite.
+
+Suite before the commit: `rtk proxy uv run python -m pytest` — 1009 passed,
+5 skipped, 1 warning, 706.76 s. Was 1007 passed. Committed locally as `cce8c29`
+before the mutants. Mutants ran on `tests/test_audit.py` and `tests/test_bridge.py`.
+
+**C-M5** used `>=` for `>` in `AuditLog.since`. Exit 1. 2 failed, 271 passed,
+329.23 s. Failed:
+- `tests/test_audit.py::test_since_returns_only_newer_entries`
+- `tests/test_bridge.py::test_events_after_last_is_empty`
+Restored with `git checkout -- safety/audit.py`. Diff empty.
+
+**C-M6** made the `/events` route call `audit.since(0)`. Exit 1. 1 failed,
+272 passed, 316.54 s. Failed:
+`tests/test_bridge.py::test_events_after_last_is_empty`.
+`test_since_returns_only_newer_entries` stayed green. Restored with
+`git checkout -- bridge/app.py`. Diff empty.
+
+PLAN.md not ticked. Next: the reviewer re-runs the suite and C-M5 / C-M6.
+Do not start commit D until that review.
 
 ### 2026-12-28 — Agent: Cursor (P6.2 commit C)
 
