@@ -5,6 +5,25 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit D pre-edit summary reviewed: accepted with changes** (Claude
+  Code, HEAD `facc2b1`). The posted code was built and run in a scratch copy. The job
+  setup, the handle ownership and assumptions 1, 2, 3 and 7 are right. Three faults
+  reproduced:
+  1. `start` raised `ValueError` when the child exited before the text was written (the
+     reader had closed stdin; only `OSError` was caught).
+  2. `start` blocked its caller, the tk thread in commit E, until the child read a long text
+     (3.08 s for a 3 s child).
+  3. With a non-daemon reader, a UI that ended without `stop()` lived on until the child
+     finished (8.4 s for an 8 s child).
+  - **Change:** `docs/plans/P6.2.md` section D gains an amendment with the corrected code
+    after the ctypes block, six more tests (7 to 12) and mutants D-M4 to D-M7.
+  - **Checked in scratch** (stub `core`, not the real one, not the full suite): 14 passed on
+    five runs; D-M1 to D-M7 each exit 1 and fail the tests the amendment names.
+  - Not covered until commit E: the real `python -m core` run through `Child`.
+
+  Next: Karthik's go, which covers the amendment; Cursor commits D locally, then runs D-M1
+  to D-M7.
+
 - **2026-12-28: P6.2 commit C3 (`63195ff`) reviewed: ACCEPTED** (Claude Code).
   - **Diff:** `tests/test_ui_panel.py` only, identical to the file checked before the plan
     change. No product code.
