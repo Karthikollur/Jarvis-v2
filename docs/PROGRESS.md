@@ -5,6 +5,22 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit C3 (`63195ff`) reviewed: ACCEPTED** (Claude Code).
+  - **Diff:** `tests/test_ui_panel.py` only, identical to the file checked before the plan
+    change. No product code.
+  - **Suite** (reviewer, HEAD `81d85c0`, eight parallel processes split by test, one clean
+    pass): 1010 passed, 5 skipped, every process exit 0. Matches the implementer.
+  - **C-M7** (reviewer, scratch copy): exit 1, 1 failed, 22 passed, only
+    `test_a_failed_open_leaves_no_window` (`2 == 1`). Matches the implementer.
+  - **Crash check:** the panel file ran eight more times beside the suite: 23 passed each,
+    no abort. The abort was intermittent before C3, so this supports the fix and does not
+    prove it. If exit 3 / `0x80000003` returns, there is a second cause: keep the output.
+  - **Note for reviewers:** this run was several times slower than the C2 one, with 0.8 GB
+    of RAM free just after. Use fewer parallel processes when memory is short.
+
+  PLAN.md not ticked (P6.2 has D, E to go). Next: Cursor posts the commit D pre-edit
+  summary; Karthik's go.
+
 - **2026-12-28: P6.2 commit C3 landed** (Cursor, `63195ff`). `tests/test_ui_panel.py`
   only. No product code. `_open_root` no longer stores the `TclError` it retries on;
   `test_a_failed_open_leaves_no_window` added after the `root` fixture, with `import gc`.
