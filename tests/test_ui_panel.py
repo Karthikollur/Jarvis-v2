@@ -1,5 +1,6 @@
 """P6.1 B: the panel and window close. P6.3 C: the approval card."""
 
+import gc
 import inspect
 import queue
 import threading
@@ -24,18 +25,18 @@ def _exists(window: tkinter.Misc) -> bool:
 
 def _open_root() -> tkinter.Tk:
     """Tk sometimes fails one library read on this machine. The next try works."""
-    error: tkinter.TclError | None = None
-    for _attempt in range(5):
+    for attempt in range(5):
         try:
             window = tkinter.Tk()
-        except tkinter.TclError as exc:
-            error = exc
+        except tkinter.TclError:
+            # Do not store the exception: its traceback would keep the half-built Tk
+            # alive, and Tcl aborts the process if another thread frees it.
+            if attempt == 4:
+                raise
             time.sleep(0.05)
             continue
         window.withdraw()
         return window
-    assert error is not None
-    raise error
 
 
 @pytest.fixture
@@ -47,6 +48,31 @@ def root():
     finally:
         if _exists(window):
             window.destroy()
+
+
+def test_a_failed_open_leaves_no_window(monkeypatch):
+    """A half-built Tk left to the garbage collector can be freed on a worker thread."""
+    real = tkinter.Tk._loadtk
+    calls = []
+
+    def flaky(self) -> None:
+        calls.append(1)
+        if len(calls) == 1:
+            raise tkinter.TclError("simulated")
+        real(self)
+
+    monkeypatch.setattr(tkinter.Tk, "_loadtk", flaky)
+    gc.collect()
+    gc.disable()
+    try:
+        window = _open_root()
+        windows = sum(type(thing) is tkinter.Tk for thing in gc.get_objects())
+        window.destroy()
+    finally:
+        gc.collect()  # on this thread, so a failure here cannot abort the run
+        gc.enable()
+    assert len(calls) >= 2
+    assert windows == 1
 
 
 def _walk(window: tkinter.Misc):
