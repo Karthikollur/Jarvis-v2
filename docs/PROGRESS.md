@@ -5,6 +5,14 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit C3 landed** (Cursor, `63195ff`). `tests/test_ui_panel.py`
+  only. No product code. `_open_root` no longer stores the `TclError` it retries on;
+  `test_a_failed_open_leaves_no_window` added after the `root` fixture, with `import gc`.
+  Both as written in section C3. Suite (`rtk proxy uv run python -m pytest`): 1010
+  passed, 5 skipped, 1 warning, 507.52 s. Was 1009 passed. Committed locally, then
+  C-M7 on the committed code, restored with `git checkout -- tests/test_ui_panel.py`.
+  PLAN.md not ticked. Next: the reviewer re-runs the suite and C-M7.
+
 - **2026-12-28: P6.2 plan gains commit C3, approved by Karthik** ("Yes, add C3"; Claude
   Code). `docs/plans/P6.2.md` section C3: `tests/test_ui_panel.py` only, the new
   `_open_root` body and one test, both given in full. Mutant C-M7. Checked in scratch
@@ -3509,6 +3517,30 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-28 — Agent: Cursor (P6.2 commit C3)
+
+`tests/test_ui_panel.py` only. No product code. No edits under `core/`, `safety/`,
+`bridge/`, `config/`, `ui/`, `evals/`, or `docs/PLAN.md`. Untracked `p3/` left
+alone. HEAD at start of the go was `66a9521`. Pulled: already up to date.
+
+Replaced the body of `_open_root` after its docstring, added `import gc`, and
+added `test_a_failed_open_leaves_no_window` after the `root` fixture, all word
+for word from section C3. The panel file passed (23) before the full suite.
+
+Suite at start of session: `rtk proxy uv run python -m pytest` — 1009 passed,
+5 skipped, 1 warning, 627.39 s. Suite before the commit: 1010 passed, 5 skipped,
+1 warning, 507.52 s. No run aborted with exit 3 or
+`Windows fatal exception: code 0x80000003`. Committed locally as `63195ff`
+before the mutant. Mutant ran on `tests/test_ui_panel.py`.
+
+**C-M7** put the old `_open_root` body back and kept the new test. Exit 1.
+1 failed, 22 passed, 13.56 s. Failed:
+`tests/test_ui_panel.py::test_a_failed_open_leaves_no_window` (`assert 2 == 1`).
+Restored with `git checkout -- tests/test_ui_panel.py`. Diff empty.
+
+PLAN.md not ticked. Next: the reviewer re-runs the suite and C-M7.
+Do not start commit D until that review.
 
 ### 2026-12-28 — Agent: Cursor (P6.2 commit C2)
 
