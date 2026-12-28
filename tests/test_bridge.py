@@ -240,6 +240,15 @@ def test_events_is_ui_only(sandbox):
     assert "events" in body and "last" in body
 
 
+def test_events_after_last_is_empty(sandbox):
+    client, root, outside = sandbox
+    ui = ui_headers(root)
+    last = client.get("/events", headers=ui).json()["last"]
+    assert last > 0
+    response = client.get("/events", params={"after": last}, headers=ui)
+    assert response.json() == {"events": [], "last": last}
+
+
 def test_ui_token_cannot_request_tools(sandbox):
     client, root, outside = sandbox
     core = load_token(store(root))

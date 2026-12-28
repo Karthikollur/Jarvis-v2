@@ -97,6 +97,15 @@ def test_since_after_the_end_is_empty(log_path):
     assert log.since(last + 5) == ([], last)
 
 
+def test_since_returns_only_newer_entries(log_path):
+    log = AuditLog(log_path)
+    for i in range(3):
+        log.write("tick", i=i)
+    entries, last = log.since(1)
+    assert [entry["seq"] for entry in entries] == [2, 3] and last == 3
+    assert log.since(last) == ([], last)
+
+
 def test_ring_entry_matches_the_file_line(log_path):
     log = AuditLog(log_path)
     log.write("result", status="done", result="x" * 3000)
