@@ -5,6 +5,31 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit C (`5ea7143`) reviewed: ACCEPTED, one test gap** (Claude Code).
+  - **Diff:** matches section C and the test 5 change. The written audit line, open flags
+    and flush are unchanged; the ring append sits after `handle.flush()`, under the lock.
+    `/events` is ui-only.
+  - **Suite** (reviewer, HEAD `8f85d9e`): 1007 passed, 5 skipped, exit 0. Six parallel
+    pytest processes split by test, 146 s. Matches the implementer (1007 / 5).
+  - **Mutants** (reviewer, scratch copies outside the repo; `tests/test_audit.py` plus the
+    events, route and wrong-role tests of `tests/test_bridge.py`, 36 tests). All exit 1,
+    with the failing tests the implementer lists: C-M1 `test_since_is_bounded`; C-M2 both
+    `test_failed_*_leaves_no_ring_entry`; C-M3 `test_events_is_ui_only`; C-M4
+    `test_failed_flush_leaves_no_ring_entry` only.
+  - **Gap (planner's):** tests 2 and 3 call `since` only with 0 and a value past the end.
+    The commit E panel polls with `after = last`. Two extra mutants **survive** those 36
+    tests: C-M5 (`>=` for `>` in `since`: the newest event comes back on every poll) and
+    C-M6 (the route calls `audit.since(0)`: all 200 come back on every poll). The code is
+    right today.
+  - **Proposed fix C2 (needs Karthik's OK), tests only:** `tests/test_audit.py`
+    `test_since_returns_only_newer_entries`: three writes, `since(1)` gives seq [2, 3] and
+    last 3, `since(3) == ([], 3)`. `tests/test_bridge.py`
+    `test_events_after_last_is_empty`: read `last` from `/events` (above 0), then
+    `after=last` gives `{"events": [], "last": last}`. Checked in scratch copies: both pass
+    on the real code; C-M5 fails both; C-M6 fails the bridge test.
+
+  PLAN.md not ticked (P6.2 has D, E to go). Next: Karthik decides on C2, then commit D.
+
 - **2026-12-28: P6.2 commit C landed** (Cursor, `5ea7143`). `safety/audit.py`,
   `bridge/app.py`, `tests/test_audit.py`, `tests/test_bridge.py`. `AuditLog` keeps the
   last 200 written events in memory; `since(after)` is a read-only view. The written
