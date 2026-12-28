@@ -5,6 +5,33 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit C2 (`cce8c29`) reviewed: ACCEPTED. Older test-helper crash
+  found** (Claude Code).
+  - **Diff:** the two tests, word for word from section C2. No product code.
+  - **Suite** (reviewer, HEAD `1c122d9`, parallel processes split by test): 1009 passed,
+    5 skipped in total, but **not in one clean pass**. The process holding
+    `tests/test_ui_panel.py` aborted (exit 3, Windows exception `0x80000003`), and a re-run
+    of that file alone aborted once more. The other files of that process then passed
+    (285 passed, 1 skipped), and the panel file passed on its next three runs (22 each).
+  - **Mutants** (reviewer, scratch copies, 38 tests): C-M5 exit 1, both new tests fail;
+    C-M6 exit 1, only `test_events_after_last_is_empty`. Matches the implementer.
+  - **Crash cause (not C2; in the tests since P6.1 B, `b18e5a5`):** `_open_root` in
+    `tests/test_ui_panel.py` retries when `tkinter.Tk()` fails. `error = exc` makes a cycle
+    (exception, traceback, frame, `error`) that keeps the half-built Tk alive. The garbage
+    collector later frees it on whatever thread is running, and Tcl aborts the process when
+    that is not the main thread. Reproduced with a simulated first failure and a collection
+    on a worker thread: `Tcl_AsyncDelete: async handler deleted by the wrong thread`,
+    exit 3. Controls: the same collection on the main thread survives; a helper that does
+    not keep the exception leaves no window and survives. The real failed open was not
+    caught in the act in the two aborted runs. `ui/` has no such retry, so the panel itself
+    is not affected.
+  - **Proposed fix C3 (needs Karthik's OK), `tests/test_ui_panel.py` only:** `_open_root`
+    stops storing the exception (`except tkinter.TclError: if attempt == 4: raise`), plus
+    one test: first `Tk._loadtk` fails, `gc` disabled, and no extra `tkinter.Tk` object is
+    left. Better before D and E, which add more threads to the ui tests.
+
+  PLAN.md not ticked (P6.2 has D, E to go). Next: Karthik decides on C3, then commit D.
+
 - **2026-12-28: P6.2 commit C2 landed** (Cursor, `cce8c29`). `tests/test_audit.py` and
   `tests/test_bridge.py` only. No product code. Added
   `test_since_returns_only_newer_entries` and `test_events_after_last_is_empty` exactly
