@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from safety.audit import MAX_RESULT, AuditLog
+from safety.audit import KEEP, MAX_RESULT, AuditLog
 
 
 def lines(path):
@@ -75,7 +75,70 @@ def test_unwritable_path_raises(dirs):
 
 def test_no_way_to_edit_or_delete():
     public = {name for name in dir(AuditLog) if not name.startswith("_")}
-    assert public == {"write"}
+    assert public == {"write", "since"}
+
+
+def test_since_is_bounded(log_path):
+    log = AuditLog(log_path)
+    for i in range(250):
+        log.write("tick", i=i)
+    entries, last = log.since(0)
+    assert KEEP == 200
+    assert last == 250
+    assert len(entries) == 200
+    assert [entry["seq"] for entry in entries] == list(range(51, 251))
+
+
+def test_since_after_the_end_is_empty(log_path):
+    log = AuditLog(log_path)
+    log.write("start")
+    entries, last = log.since(0)
+    assert entries and last == 1
+    assert log.since(last + 5) == ([], last)
+
+
+def test_ring_entry_matches_the_file_line(log_path):
+    log = AuditLog(log_path)
+    log.write("result", status="done", result="x" * 3000)
+    entries, _last = log.since(0)
+    entry = entries[0]
+    on_disk = lines(log_path)[-1]
+    assert len(entry["result"]) == 2000
+    assert entry["truncated"] is True
+    assert {key: value for key, value in entry.items() if key != "seq"} == on_disk
+
+
+def test_failed_open_leaves_no_ring_entry(dirs):
+    log = AuditLog(dirs[0] / "missing-folder" / "audit.jsonl")
+    with pytest.raises(OSError):
+        log.write("start")
+    assert log.since(0) == ([], 0)
+
+
+class _FlushFails:
+    """A path whose open succeeds and whose handle raises on flush."""
+
+    def open(self, *_args, **_kwargs):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+    def write(self, _text):
+        return None
+
+    def flush(self):
+        raise OSError("flush failed")
+
+
+def test_failed_flush_leaves_no_ring_entry():
+    log = AuditLog(_FlushFails())
+    with pytest.raises(OSError):
+        log.write("start")
+    assert log.since(0) == ([], 0)
 
 
 def test_concurrent_writes_stay_intact(log_path):

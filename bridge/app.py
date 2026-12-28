@@ -17,7 +17,7 @@ import time
 from typing import Any
 import uuid
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, StrictBool
 from starlette.datastructures import Headers
@@ -99,6 +99,7 @@ ROUTE_ROLES: dict[str, set[str]] = {
     "/tool": {"core"},
     "/outcome": {"core"},
     "/pending": {"ui"},
+    "/events": {"ui"},
     "/approve": {"ui"},
     "/deny": {"ui"},
     "/end": {"core"},
@@ -510,6 +511,11 @@ def create_app(
                 for p in queue.list()
             ]
         })
+
+    @app.get("/events")
+    def events(after: int = Query(0, ge=0)):
+        entries, last = audit.since(after)
+        return encoded({"events": entries, "last": last})
 
     @app.post("/approve")
     def approve(request: PendingRequest):

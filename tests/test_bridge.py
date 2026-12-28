@@ -217,6 +217,7 @@ def test_route_table_is_exact(storage):
         ("POST", "/task"),
         ("POST", "/tool"),
         ("GET", "/pending"),
+        ("GET", "/events"),
         ("POST", "/approve"),
         ("POST", "/deny"),
         ("POST", "/end"),
@@ -227,6 +228,16 @@ def test_route_table_is_exact(storage):
         ("POST", "/undo"),
     }
     assert {path for _, path in table} == set(bridge_app.ROUTE_ROLES)
+
+
+def test_events_is_ui_only(sandbox):
+    client, root, outside = sandbox
+    ui = ui_headers(root)
+    assert client.get("/events").status_code == 403  # client default is the core token
+    response = client.get("/events", headers=ui)
+    assert response.status_code == 200
+    body = response.json()
+    assert "events" in body and "last" in body
 
 
 def test_ui_token_cannot_request_tools(sandbox):
@@ -2079,6 +2090,23 @@ def test_pending_list_survives_an_odd_name(sandbox, monkeypatch):
     assert listed.json()["pending"][0]["paths"] == {"path": str(root / ODD)}
     pending_id = queued.json()["pending_id"]
     assert deny(client, root, pending_id).json() == {"status": "denied"}
+
+
+def test_events_keeps_a_lone_surrogate(sandbox):
+    client, root, outside = sandbox
+    path = str(root / "x\udcff.txt")
+    raw_call(client, new_task(client), "list_dir", path=path)
+    response = client.get("/events", headers=ui_headers(root))
+    assert response.status_code == 200
+    requests = [event for event in response.json()["events"] if event.get("event") == "request"]
+    assert requests[-1]["args"]["path"] == path
+
+
+def test_events_after_must_be_a_non_negative_integer(sandbox):
+    client, root, outside = sandbox
+    ui = ui_headers(root)
+    assert client.get("/events", params={"after": -1}, headers=ui).status_code == 422
+    assert client.get("/events", params={"after": "nope"}, headers=ui).status_code == 422
 
 
 def test_undo_list_survives_an_odd_name(sandbox):

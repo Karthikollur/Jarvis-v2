@@ -13,12 +13,14 @@ from __future__ import annotations
 import json
 import threading
 import time
+from collections import deque
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 MAX_RESULT = 2000  # characters of a tool result kept in the log
+KEEP = 200  # last events kept in memory for /events
 
 
 class AuditLog:
@@ -27,6 +29,8 @@ class AuditLog:
         self._path = path
         self._wall = wall
         self._lock = threading.Lock()  # routes run in a thread pool
+        self._recent = deque(maxlen=KEEP)
+        self._seq = 0
 
     def write(self, event: str, **fields: Any) -> None:
         if "result" in fields:
@@ -46,3 +50,10 @@ class AuditLog:
         ) as handle:
             handle.write(line + "\n")
             handle.flush()
+            self._seq += 1
+            self._recent.append({"seq": self._seq, **json.loads(line)})
+
+    def since(self, after: int) -> tuple[list[dict], int]:
+        with self._lock:
+            entries = [dict(entry) for entry in self._recent if entry["seq"] > after]
+            return entries, self._seq
