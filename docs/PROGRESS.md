@@ -5,6 +5,17 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit B2 landed** (Cursor, `457a53c`). `tests/test_core_tools.py`
+  only. `test_outcome_is_spelled_out` now asserts `"Nothing was done" not in
+  result.content` when status is `failed`. No change under `core/`. Suite
+  (`rtk proxy uv run python -m pytest`): 999 passed, 5 skipped, 1 warning, 686.57 s.
+  Committed locally, then mutants on the committed code, each restored with
+  `git checkout -- core/tools.py`. B-M2 (append ` Nothing was done.` to
+  `OUTCOMES["failed"]`): exit 1, 1 failed, 85 passed; only
+  `test_outcome_is_spelled_out[failed]`. B-M1 (return the bare status): exit 1,
+  7 failed, 79 passed; tests 1 and 3 failed. PLAN.md not ticked. Next: the reviewer
+  re-runs the suite and B-M2 / B-M1.
+
 - **2026-12-28: P6.2 commit B2 pre-edit summary reviewed: accepted, no changes** (Claude
   Code, HEAD `3f74f29`). Matches section B2: one `else` in `test_outcome_is_spelled_out`,
   `tests/test_core_tools.py` only. Reviewer check: `OUTCOMES["failed"]` has no "Nothing was
@@ -3381,6 +3392,45 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-28 — Agent: Cursor (P6.2 commit B2)
+
+`tests/test_core_tools.py` only. No edits under `core/`, `safety/`, `bridge/`,
+`config/`, `ui/`, `evals/`, or `docs/PLAN.md`. Untracked `p3/` left alone.
+HEAD at start of the go was `7f8ecc0`.
+
+In `test_outcome_is_spelled_out`, the `if status != "failed":` block gained
+`else: assert "Nothing was done" not in result.content`.
+
+Suite before the commit: `rtk proxy uv run python -m pytest` — 999 passed,
+5 skipped, 1 warning, 686.57 s. Committed locally as `457a53c` before the
+mutants. Mutants ran on `tests/test_core_tools.py` and `tests/test_core.py`.
+
+**B-M2** appended ` Nothing was done.` to `OUTCOMES["failed"]`. Exit 1.
+1 failed, 85 passed, 65.51 s. Failed:
+`tests/test_core_tools.py::test_outcome_is_spelled_out[failed]`
+(`assert "Nothing was done" not in result.content`). The other three
+`test_outcome_is_spelled_out` cases stayed green. Restored with
+`git checkout -- core/tools.py`. `git diff -- core/tools.py` was empty.
+
+**B-M1** returned the bare `status` again. Exit 1. 7 failed, 79 passed,
+40.65 s. Failed:
+- `tests/test_core_tools.py::test_outcome_is_spelled_out[denied]`
+- `tests/test_core_tools.py::test_outcome_is_spelled_out[expired]`
+- `tests/test_core_tools.py::test_outcome_is_spelled_out[cancelled]`
+- `tests/test_core_tools.py::test_outcome_is_spelled_out[failed]`
+- `tests/test_core.py::test_pending_approve_and_deny[deny]`
+- `tests/test_core.py::test_wait_times_out`
+- `tests/test_core.py::test_cli_prints_the_expired_sentence`
+
+Test 1 failed on `content.startswith("<status>:")` (content was the bare
+word). Test 3 failed the printed-line assert: the CLI printed
+`  create_folder: expired`. Test 2 (`test_unknown_outcome_passes_through`)
+stayed green. Restored with `git checkout -- core/tools.py`.
+`git diff -- core/tools.py` was empty.
+
+PLAN.md not ticked. Next: the reviewer re-runs the suite and B-M2 / B-M1.
+Do not start commit C until that review.
 
 ### 2026-12-21 — Agent: Cursor (P6.2 commit B)
 
