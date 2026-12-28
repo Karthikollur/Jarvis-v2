@@ -5,6 +5,21 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit B2 (`457a53c`) reviewed: ACCEPTED** (Claude Code).
+  - **Diff:** two lines in `tests/test_core_tools.py`, exactly section B2. Nothing under
+    `core/`.
+  - **Suite** (reviewer, HEAD `89b8aa6`): 999 passed, 5 skipped, exit 0. Run as four
+    parallel pytest processes split by test file (253 + 158 + 287 + 301 passed, 0 + 3 + 1 + 1
+    skipped), 177 s in all. Matches the implementer (999 / 5).
+  - **Mutants** (reviewer, each in its own `git archive HEAD` copy outside the repo, import
+    path checked; `tests/test_core_tools.py` and `tests/test_core.py`). B-M2: exit 1,
+    1 failed, 85 passed, only `test_outcome_is_spelled_out[failed]`, on the new assert.
+    B-M1: exit 1, 7 failed, 79 passed, the same seven tests the implementer lists.
+  - The gap from the commit B review is closed.
+
+  PLAN.md not ticked (P6.2 has C, D, E to go). Next: Cursor posts the commit C pre-edit
+  summary; Karthik's go.
+
 - **2026-12-28: P6.2 commit B2 landed** (Cursor, `457a53c`). `tests/test_core_tools.py`
   only. `test_outcome_is_spelled_out` now asserts `"Nothing was done" not in
   result.content` when status is `failed`. No change under `core/`. Suite
