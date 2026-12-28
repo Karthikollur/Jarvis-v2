@@ -5,6 +5,16 @@ Newest session entry goes at the top of the Session log.
 
 ## Current state
 
+- **2026-12-28: P6.2 commit C landed** (Cursor, `5ea7143`). `safety/audit.py`,
+  `bridge/app.py`, `tests/test_audit.py`, `tests/test_bridge.py`. `AuditLog` keeps the
+  last 200 written events in memory; `since(after)` is a read-only view. The written
+  line is unchanged: the ring append sits after `handle.flush()`, under the lock.
+  `GET /events` is ui-only. Test 5 has the missing-folder case and a flush-raises
+  case. Suite (`rtk proxy uv run python -m pytest`): 1007 passed, 5 skipped,
+  1 warning, 602.53 s. Committed locally, then C-M1 to C-M4 on the committed code,
+  each restored with `git checkout -- <file>`. PLAN.md not ticked. Next: the
+  reviewer re-runs the suite and C-M1 to C-M4.
+
 - **2026-12-28: P6.2 commit C pre-edit summary reviewed: accepted with one change** (Claude
   Code, HEAD `dd5b60b`). Matches section C. In `safety/audit.py` nothing about the written
   line changes; the ring append sits after `handle.flush()`, under the lock. Reviewer built
@@ -3424,6 +3434,55 @@ Format: `YYYY-MM-DD — model — tool selection % — refusals — median laten
     Karthik's and ran beside the session's other work. Speed is not gated.
 
 ## Session log
+
+### 2026-12-28 — Agent: Cursor (P6.2 commit C)
+
+`safety/audit.py`, `bridge/app.py`, `tests/test_audit.py`, `tests/test_bridge.py`.
+No edits under `core/`, `config/`, `ui/`, `evals/`, or `docs/PLAN.md`. Untracked
+`p3/` left alone. HEAD at start of the go was `f0dc30c`.
+
+`AuditLog.__init__` gained `self._recent = deque(maxlen=KEEP)` (`KEEP = 200`) and
+`self._seq = 0`. In `write`, after `handle.flush()` and still inside the
+`with self._lock, ...open(...)` block: `self._seq += 1` and
+`self._recent.append({"seq": self._seq, **json.loads(line)})`. The written line,
+open flags, and flush are unchanged. `since(after)` returns copies of entries
+with `seq > after` and the current seq, under the lock.
+
+`ROUTE_ROLES["/events"] = {"ui"}`. `GET /events` takes `after: int = Query(0, ge=0)`
+and returns `encoded({"events": entries, "last": last})`.
+
+Tests: route table gains `("GET", "/events")`; `test_events_is_ui_only` (core 403,
+ui 200); bounded ring; `since` past the end; ring entry matches the file line;
+failed open leaves no entry; failed flush leaves no entry; public API is
+`{"write", "since"}`; lone surrogate through `raw_call` survives `/events`;
+`after=-1` and non-integer `after` are 422.
+
+Suite before the commit: `rtk proxy uv run python -m pytest` — 1007 passed,
+5 skipped, 1 warning, 602.53 s. Was 999 passed. Committed locally as `5ea7143`
+before the mutants. Mutants ran on `tests/test_audit.py` and `tests/test_bridge.py`.
+
+**C-M1** dropped `maxlen`. Exit 1. 1 failed, 270 passed, 362.39 s. Failed:
+`tests/test_audit.py::test_since_is_bounded` (`len(entries) == 200` got 250).
+Restored with `git checkout -- safety/audit.py`. Diff empty.
+
+**C-M2** appended to the ring before the write, outside the `with`. Exit 1.
+2 failed, 269 passed, 301.53 s. Failed:
+- `tests/test_audit.py::test_failed_open_leaves_no_ring_entry`
+- `tests/test_audit.py::test_failed_flush_leaves_no_ring_entry`
+Restored with `git checkout -- safety/audit.py`. Diff empty.
+
+**C-M3** set `/events` roles to `{"core", "ui"}`. Exit 1. 1 failed, 270 passed,
+285.12 s. Failed: `tests/test_bridge.py::test_events_is_ui_only` (core token
+got 200, not 403). Restored with `git checkout -- bridge/app.py`. Diff empty.
+
+**C-M4** moved the two ring lines above `handle.write`, still inside the `with`.
+Exit 1. 1 failed, 270 passed, 278.94 s. Failed:
+`tests/test_audit.py::test_failed_flush_leaves_no_ring_entry`.
+`test_failed_open_leaves_no_ring_entry` stayed green. Restored with
+`git checkout -- safety/audit.py`. Diff empty.
+
+PLAN.md not ticked. Next: the reviewer re-runs the suite and C-M1 to C-M4.
+Do not start commit D until that review.
 
 ### 2026-12-28 — Agent: Cursor (P6.2 commit B2)
 
